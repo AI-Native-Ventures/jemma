@@ -7,6 +7,7 @@
 
 import { orderOpenGaps, pickPractice } from './practice'
 import type { PracticeInput, PracticePick } from './practice'
+import type { LevelVerdict } from './level-check'
 import { canonicalFamily, canonicalSubject, strandLabel, strandOrder } from './strands'
 import type { Stage } from './types'
 
@@ -31,6 +32,11 @@ export type MyMathsInput = {
   sessions: { topicId: string | null; topicName: string | null; family: string | null; status: string; finishedAt: string | null; items: { phase: string; correct: boolean }[] }[]
   /** The strands of the past records by term (the Long view's table). Used only to pick a suggestion when the learner has no gap. */
   history: PracticeInput['strands']
+  /**
+   * P202: the topic results of the learner's newest finished level check, in the order the topics were asked (id, or the name when the check has no
+   * id, and the verdict). Absent or empty: the suggestions are exactly what they were. It only chooses among suggestions: no list, count or gap changes.
+   */
+  levelCheck?: { topicId: string | null; topicName: string; verdict: LevelVerdict }[]
 }
 
 export type MyMathsTopic = { id: string; name: string; family: string; term: number; position: number; score: Score; gap: Stage | null }
@@ -40,9 +46,9 @@ export type MyMathsSuggestion = {
   topicId: string | null
   topicName: string
   family: string
-  why: 'new' | 'practising' | 'fixed' | 'history' | 'map'
+  why: 'new' | 'practising' | 'fixed' | 'history' | 'map' | 'level'
   /** The reason in plain words. */
-  reason: 'To fix' | 'Practising' | 'Keep it fixed' | 'A good next step'
+  reason: 'To fix' | 'Practising' | 'Keep it fixed' | 'A good next step' | 'Your level check says start here' | 'Your level check could not tell yet'
   score: Score
 }
 export type MyMaths = { subject: string; strands: MyMathsStrand[]; gaps: MyMathsGap[]; suggestions: MyMathsSuggestion[] }
@@ -129,6 +135,37 @@ export function buildMyMaths(input: MyMathsInput): MyMaths {
     const gap = toGap(g)
     return { topicId: gap.topicId, topicName: gap.topicName, family: gap.family ?? '', why: g.stage === 'new' ? 'new' : 'practising', reason: g.stage === 'new' ? 'To fix' : 'Practising', score: gap.score }
   })
+  // P202: the level check comes after the open gaps (practice is newer evidence than a check) and before today's fallback. A check topic with no
+  // score of the learner yet is suggested: the topics to start with first, then the ones too early to tell, each in the order of the check. A topic
+  // the check found solid is left out of the fallback picks while another choice exists. A check topic that is not on the map shown is ignored.
+  const checked = (input.levelCheck ?? []).flatMap((r) => {
+    const topic = topics.find((t) => r.topicId !== null && t.id === r.topicId) ?? topics.find((t) => same(t.name, r.topicName))
+    return topic ? [{ topic, verdict: r.verdict }] : []
+  })
+  const sameTopic = (a: { topicId: string | null; topicName: string }, b: { topicId: string | null; topicName: string }) =>
+    (a.topicId !== null && a.topicId === b.topicId) || same(a.topicName, b.topicName)
+  const isSolid = (t: { topicId: string | null; topicName: string }) => checked.some((c) => c.verdict === 'solid' && sameTopic({ topicId: c.topic.id, topicName: c.topic.name }, t))
+  const fromLevel: MyMathsSuggestion[] = []
+  for (const verdict of ['start', 'unsure'] as const) {
+    for (const c of checked.filter((x) => x.verdict === verdict)) {
+      const score = scoreOfTopic(c.topic)
+      const asTopic = { topicId: c.topic.id, topicName: c.topic.name }
+      if (score.asked > 0 || [...suggestions, ...fromLevel].some((s) => sameTopic(s, asTopic))) continue
+      fromLevel.push({
+        ...asTopic,
+        family: familyOf(c.topic),
+        why: 'level',
+        reason: verdict === 'start' ? 'Your level check says start here' : 'Your level check could not tell yet',
+        score,
+      })
+    }
+  }
+  suggestions.push(...fromLevel.slice(0, Math.max(0, MAX_SUGGESTIONS - suggestions.length)))
+  const levelled = suggestions.filter((s) => s.why === 'level')
+  const taken = (t: { topicId: string | null; topicName: string }) => levelled.some((s) => sameTopic(s, t))
+
+  // Today's fallback: the fixed gap pickPractice would pick, and only when the learner has no gap at all, the weakest strand of the past records or the
+  // first topic of the term. With a check, a solid topic and a topic already suggested are passed over while another choice is left.
   const practice: PracticeInput = {
     now,
     fixedGaps: fixed.map((g) => ({ topicId: g.topicId, topicName: g.topicName, fixedAt: g.fixedAt })),
@@ -145,13 +182,24 @@ export function buildMyMaths(input: MyMathsInput): MyMaths {
           : scoreOfGap({ topicId: pick.topicId, topicName: pick.topicName })
     return { topicId: pick.topicId, topicName: pick.topicName, family: pick.family, why: pick.why, reason: pick.why === 'fixed' ? 'Keep it fixed' : 'A good next step', score }
   }
-  if (suggestions.length < MAX_SUGGESTIONS && fixed.length > 0) {
-    const pick = pickPractice(practice)
-    if (pick?.why === 'fixed') suggestions.push(fromPick(pick))
+  // A solid topic and a topic already suggested are passed over. A solid topic is the pick only when it is the one choice there is: nothing else is
+  // suggested yet and nothing else is left.
+  const pickedAmong = <T extends { topicId: string | null; topicName: string }>(all: T[], pick: (left: T[]) => PracticePick | null): PracticePick | null => {
+    if (checked.length === 0) return pick(all)
+    for (const left of [all.filter((t) => !isSolid(t) && !taken(t)), suggestions.length === 0 ? all : []]) {
+      if (left.length > 0) return pick(left)
+    }
+    return null
   }
-  if (input.gaps.length === 0) {
-    const pick = pickPractice({ ...practice, fixedGaps: [] })
-    if (pick) suggestions.push(fromPick(pick))
+  if (suggestions.length < MAX_SUGGESTIONS && fixed.length > 0) {
+    const fixedPick = pickedAmong(practice.fixedGaps, (left) => pickPractice({ ...practice, fixedGaps: left }))
+    if (fixedPick?.why === 'fixed') suggestions.push(fromPick(fixedPick))
+  }
+  if (input.gaps.length === 0 && suggestions.length < MAX_SUGGESTIONS) {
+    const mapPick = pickedAmong(practice.mapTopics.map((t) => ({ topicId: t.id, topicName: t.name, topic: t })), (left) =>
+      pickPractice({ ...practice, fixedGaps: [], mapTopics: left.map((l) => l.topic) }),
+    )
+    if (mapPick) suggestions.push(fromPick(mapPick))
   }
 
   // A senior class (Mathematics, Grades 7 to 12) whose class has an approved map: "All of Mathematics" lists the families of that map, in the order

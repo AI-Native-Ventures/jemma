@@ -2,8 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { levelResults } from '@jemma/profiling/logic'
+
+// P202: the done screen has a Practise button, which needs a router and the practice action. Stand-ins: nothing here runs them.
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {}, push: () => {} }) }))
+vi.mock('../app/k/actions', () => ({ startPractice: async () => ({ ok: true }), retryPractice: async () => ({ ok: true }) }))
+
 import { LevelCard } from '../app/k/LevelCard'
 import { LevelDone, LevelFailed, LevelStart, LevelTop, LevelWriting } from '../app/k/level/_parts/LevelScreens'
 import { QuestionScreen } from '../app/k/session/_parts/QuestionScreen'

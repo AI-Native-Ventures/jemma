@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { HANDOVER_COOKIE, verifyHandover } from '../handover'
-import { buildMyMaths, type MyMaths, type MyMathsSuggestion } from '@jemma/profiling/logic'
+import { buildMyMaths, type MyMaths, type MyMathsInput, type MyMathsSuggestion } from '@jemma/profiling/logic'
+import type { JemmaDb } from '@jemma/profiling/db'
 import { loadMyMathsInput, practiceStartedSince } from '@jemma/profiling/orchestrator'
 import { isIndependent, isOwnRecord } from '@jemma/profiling/own-names'
 import { QuestionSchema, StoredLessonSchema, type Lesson, type SeniorDiagramSpec } from '@jemma/profiling/schemas'
@@ -9,6 +10,7 @@ import { cache } from 'react'
 import { isSeniorGrade, stripQuestion, type QuestionForChild } from '@/app/k/session/[sessionId]/logic'
 import { defaultOwnClass } from '@/lib/own-workspace'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
+import { latestDoneLevelCheck, resultsOf } from './level-read'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { classIdsOfChild, loadShortLabels } from '@/lib/topics'
 import { WORKSPACE_COOKIE, workspaceOf, type Workspace } from '@/lib/workspace'
@@ -180,11 +182,33 @@ export async function newestPracticeEvent(childId: string, now: Date = new Date(
 }
 
 /**
+ * P202: what the learner's newest finished level check found, topic by topic, for `buildMyMaths` to steer its suggestions. Read with the service
+ * client on the server only: the check's questions and answers never leave it, only the verdict of each topic. Undefined when there is no finished
+ * check, and when the read fails (the learner's home never breaks or waits on it).
+ */
+export async function levelCheckFor(admin: JemmaDb, childId: string): Promise<MyMathsInput['levelCheck']> {
+  try {
+    const check = await latestDoneLevelCheck(admin, childId)
+    if (!check) return undefined
+    const results = resultsOf(check).map((r) => ({ topicId: r.topicId, topicName: r.topicName, verdict: r.verdict }))
+    return results.length > 0 ? results : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * "My maths" for one learner, read with the service client by this learner's id only (a learner's own session cannot read marked answers).
  * With a `classId`, one class's map only (a private workspace shows one grade at a time).
+ * With `own` (the learner's own space, the only place a level check exists), the learner's newest finished level check steers the suggestions (P202).
  */
-export async function myMathsOf(childId: string, now: Date = new Date(), classId?: string): Promise<MyMaths> {
-  return buildMyMaths(await (classId ? loadMyMathsInput(createSupabaseAdmin(), childId, now, { classId }) : loadMyMathsInput(createSupabaseAdmin(), childId, now)))
+export async function myMathsOf(childId: string, now: Date = new Date(), classId?: string, own = false): Promise<MyMaths> {
+  const admin = createSupabaseAdmin()
+  const [input, levelCheck] = await Promise.all([
+    classId ? loadMyMathsInput(admin, childId, now, { classId }) : loadMyMathsInput(admin, childId, now),
+    own ? levelCheckFor(admin, childId) : Promise.resolve(undefined),
+  ])
+  return buildMyMaths(levelCheck ? { ...input, levelCheck } : input)
 }
 
 type SessionRow = { id: string; status: string; planned_for: string; lesson_id: string | null; topic_name: string | null; format: Lesson['format'] | null; planned_minutes: number | null; created_at?: string | null }
@@ -259,7 +283,7 @@ export async function getLearnerToday(): Promise<LearnerToday> {
   const decided = asked?.status === 'queued' || asked?.status === 'running' || (asked?.status === 'failed' && !tonight)
   // In a private workspace the suggestion comes from one grade, the same one "My maths" shows first.
   const classId = tonight || decided || !isOwnRecord(child) ? undefined : ((await defaultOwnClass(child.id)) ?? undefined)
-  const suggestion = tonight || decided ? null : ((await myMathsOf(child.id, now, classId)).suggestions[0] ?? null)
+  const suggestion = tonight || decided ? null : ((await myMathsOf(child.id, now, classId, isOwnRecord(child))).suggestions[0] ?? null)
   const practice = practiceState({ event: asked?.status ?? null, session: tonight !== null, canPractise: suggestion !== null })
   return { firstName: child.first_name, workspace: isOwnRecord(child) ? 'own' : 'school', alone: isIndependent(child), tonight, next, gems, fixed, toGo: all.length - fixed, practice, suggestion }
 }

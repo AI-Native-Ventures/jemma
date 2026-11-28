@@ -13,7 +13,7 @@ import { answerLevel, retryLevelCheck, startLevelCheck } from './actions'
 export type LevelFlowProps =
   | { state: 'start' | 'writing' | 'failed'; firstName: string; grade: number }
   | { state: 'ready'; firstName: string; grade: number; checkId: string; question: QuestionForChild }
-  | { state: 'done'; firstName: string; grade: number; first: string | null }
+  | { state: 'done'; firstName: string; grade: number; first: string | null; firstId?: string | null }
 
 /** How often the page looks again while Jemma writes the questions. */
 const LOOK_AGAIN_MS = 3000
@@ -23,7 +23,7 @@ export function LevelFlow(props: LevelFlowProps) {
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [question, setQuestion] = useState<QuestionForChild | null>(props.state === 'ready' ? props.question : null)
-  const [done, setDone] = useState<{ first: string | null } | null>(props.state === 'done' ? { first: props.first } : null)
+  const [done, setDone] = useState<{ first: string | null; firstId?: string | null } | null>(props.state === 'done' ? { first: props.first, firstId: props.firstId ?? null } : null)
 
   useEffect(() => {
     if (props.state !== 'writing') return
@@ -56,7 +56,7 @@ export function LevelFlow(props: LevelFlowProps) {
       }
     })
 
-  if (done) return <LevelDone firstName={props.firstName} first={done.first} />
+  if (done) return <LevelDone firstName={props.firstName} first={done.first} firstId={done.firstId ?? null} />
   if (props.state === 'start')
     return (
       <>

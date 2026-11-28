@@ -36,7 +36,7 @@ export async function getMyMaths(classId?: string): Promise<MyMathsView> {
   const [sessions, asked, maths, source] = await Promise.all([
     loadLearnerSessions(supabase, child.id),
     newestPracticeEvent(child.id),
-    myMathsOf(child.id, now, shown),
+    myMathsOf(child.id, now, shown, isOwnRecord(child)),
     mapSourceOf(createSupabaseAdmin(), child.id, shown),
   ])
   const tonight = await tonightFrom(supabase, sessions, asked, now.toISOString().slice(0, 10))
