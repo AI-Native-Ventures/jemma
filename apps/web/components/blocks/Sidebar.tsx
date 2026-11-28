@@ -18,7 +18,7 @@ export type SidebarProps = {
   switchHref: string
   user: { name: string; initials: string }
   settingsHref: string
-  /** Where the bell goes. `null` shows no bell. */
+  /** Where the bell goes. Omitted or `null` shows no bell (P201: no screen links to a notifications page that does not exist). */
   notificationsHref?: string | null
   unread?: number
   base?: string
@@ -48,7 +48,7 @@ export function Sidebar({
   switchHref,
   user,
   settingsHref,
-  notificationsHref = '/notifications',
+  notificationsHref = null,
   unread = 0,
   base = HOMES[role],
   only,

@@ -57,6 +57,7 @@ export default function KitPage() {
           switchHref="#"
           settingsHref="#"
           demo
+          notificationsHref="#"
           unread={1}
           settingsLabel="Class settings"
         />
@@ -83,6 +84,7 @@ export default function KitPage() {
           switchHref="#"
           settingsHref="#"
           avatar="A"
+          notificationsHref="#"
           unread={1}
           settingsLabel="Amina's settings"
         />
@@ -198,6 +200,7 @@ export default function KitPage() {
             switchHref="#"
             user={{ name: 'Ms Banda', initials: 'MB' }}
             settingsHref="#"
+            notificationsHref="#"
             unread={1}
             base="#"
           />
