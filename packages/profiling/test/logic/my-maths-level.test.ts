@@ -81,7 +81,8 @@ describe('the order of the suggestions', () => {
   test('a topic is never suggested twice: an open gap on a start topic is shown once, as the gap', () => {
     const out = buildMyMaths(input({ levelCheck: check, gaps: [gap('adding past 10 ', 'new')] }))
     expect(names(out)).toEqual(['adding past 10 ', 'Flat shapes', 'Halves and quarters'])
-    expect(out.suggestions[0]!.reason).toBe('To fix')
+    // P203: not practised yet, so the gap says what the check said (this line was 'To fix' in P202).
+    expect(out.suggestions[0]!.reason).toBe('Your level check says start here')
   })
 
   test('a fixed gap is today\'s fallback and comes after the check topics, while there is room', () => {
@@ -99,6 +100,49 @@ describe('the order of the suggestions', () => {
     const out = buildMyMaths(input({ levelCheck }))
     expect(names(out)).toEqual(['Flat shapes', 'Tally marks'])
     expect(out.suggestions[1]).toMatchObject({ why: 'map', reason: 'A good next step' })
+  })
+})
+
+describe('P203: an open gap on a start topic that is not practised yet', () => {
+  // A finished check turns each start topic into a new gap, so the start topics arrive as open gaps.
+  const startGaps = [gap('Adding past 10', 'new', { topicId: 't-add' }), gap('Flat shapes', 'new', { topicId: 't-shape' })]
+  // The check without its unsure topics, so the lists below are only the gaps.
+  const starts = check.filter((c) => c.verdict !== 'unsure')
+
+  test('says "Your level check says start here", in the same places as before', () => {
+    const out = buildMyMaths(input({ levelCheck: starts, gaps: startGaps }))
+    expect(names(out)).toEqual(['Adding past 10', 'Flat shapes'])
+    expect(out.suggestions.map((s) => s.reason)).toEqual(['Your level check says start here', 'Your level check says start here'])
+    // Only the words change: the list of gaps, the strands and the order are what they were without a check.
+    const without = buildMyMaths(input({ gaps: startGaps }))
+    expect(names(out)).toEqual(names(without))
+    expect(out.gaps).toEqual(without.gaps)
+    expect(out.strands).toEqual(without.strands)
+  })
+
+  test('once practised (any score of the learner) it is an ordinary gap again', () => {
+    const out = buildMyMaths(input({ levelCheck: starts, gaps: startGaps, sessions: [practised('t-add', 'Adding past 10', [true, false])] }))
+    expect(out.suggestions.map((s) => [s.topicName, s.reason])).toEqual([
+      ['Adding past 10', 'To fix'],
+      ['Flat shapes', 'Your level check says start here'],
+    ])
+  })
+
+  test('a gap on a topic the check found solid or unsure, or with no check, keeps its own reason', () => {
+    const gaps = [gap('Tally marks', 'new', { topicId: 't-tally' }), gap('Length', 'new', { topicId: 't-length' }), gap('Flat shapes', 'practising', { topicId: 't-shape' })]
+    const out = buildMyMaths(input({ levelCheck: check, gaps }))
+    expect(out.suggestions.map((s) => [s.topicName, s.reason])).toEqual([
+      ['Tally marks', 'To fix'],
+      ['Length', 'To fix'],
+      ['Flat shapes', 'Your level check says start here'],
+    ])
+    expect(buildMyMaths(input({ gaps: startGaps })).suggestions.map((s) => s.reason)).toEqual(['To fix', 'To fix'])
+  })
+
+  test('finds the topic by the same name when the gap or the check has no id', () => {
+    const levelCheck: Level = [{ topicId: null, topicName: ' adding PAST 10', verdict: 'start' }]
+    const out = buildMyMaths(input({ levelCheck, gaps: [gap('Adding past 10', 'new')] }))
+    expect(out.suggestions[0]!.reason).toBe('Your level check says start here')
   })
 })
 

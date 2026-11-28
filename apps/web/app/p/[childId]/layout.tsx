@@ -12,7 +12,7 @@ import { demoOn } from '@/lib/demo-switch'
 /**
  * Parent child space: header and tab bar on the phone, sidebar on the laptop.
  * A child whose school does not use Jemma (P99) has one page and nothing else to go to: no tab bar, no navigation, no bell, no school in the subtitle, and a
- * path under the child that belongs to a school (tests, snap, reports, notes) goes back to that page. The way to the children list and to the account stay.
+ * path under the child that belongs to a school (tests, snap, reports, notes) goes back to that page (the level check's page, which the page links to, stays). The way to the children list and to the account stay.
  */
 export default async function ParentChildLayout({
   children,
@@ -32,7 +32,9 @@ export default async function ParentChildLayout({
   if (!child) notFound()
 
   const base = `/p/${childId}`
-  if (alone && ((await headers()).get('x-pathname') ?? base).replace(/\/+$/, '') !== base) redirect(base)
+  // The level check's page (P163) is the one address under the child that stays: the child's page links to it once the check is done (P203).
+  const here = ((await headers()).get('x-pathname') ?? base).replace(/\/+$/, '')
+  if (alone && here !== base && here !== `${base}/level`) redirect(base)
   const active = await activeTab('parent', base)
   const subtitle = alone ? `Grade ${child.grade} · On their own` : `Grade ${child.grade} · ${child.schools?.name ?? ''}`
   const settingsHref = alone ? '/p/account' : `${base}/settings`

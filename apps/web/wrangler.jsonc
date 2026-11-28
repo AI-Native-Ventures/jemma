@@ -7,5 +7,6 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "routes": [{ "pattern": "jemma.ainative.ventures", "custom_domain": true }],
   "workers_dev": true,
+  "observability": { "enabled": true },
   "vars": { "LANDING_URL": "https://getjemma.ainative.ventures" }
 }
