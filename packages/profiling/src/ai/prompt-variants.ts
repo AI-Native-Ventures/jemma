@@ -140,6 +140,10 @@ const SENIOR_PICTURES =
   'Give a graph by its constants (a `line` by `m` and `c`, a `parabola` by `a`, `p`, `q`): code draws it, so never list the points of a curve. ' +
   'A `trig` graph takes x in degrees. A grid has `xMin` below `xMax` and `yMin` below `yMax`, at most 200 wide (720 across for a `trig` graph), at most 3 graphs and 12 points. ' +
   'A `triangle` has exactly three `vertices` names; give `angles` (they add up to 180) only to draw its shape, and write the angle or side that is asked for as `x` in `angleLabels` or `sides`. ' +
+  // P204: side i runs from corner i to corner i + 1, so it is not the side opposite corner i.
+  'The `sides` of a `triangle` go in the order the picture draws them: `sides[0]` runs from corner 0 to corner 1, `sides[1]` from corner 1 to corner 2 and `sides[2]` from corner 2 back to corner 0, so a side is NOT the one opposite the corner with its number. ' +
+  'With `rightAngleAt` set, the hypotenuse (the longest side, the one that does not touch the right angle) is `sides[(rightAngleAt + 1) % 3]`. ' +
+  'Example: `vertices` ["A","B","C"] and `rightAngleAt` 2 (the right angle at C), with AB = 10 cm, BC = 6 cm and CA = 8 cm, gives `sides` ["10 cm","6 cm","8 cm"]: AB is the hypotenuse, so it comes first. ' +
   'Use `box_plot` for a five-number summary on a scale (put the five numbers on whole ticks so they can be read), `tree` for probability (a probability ' +
   'is a decimal or a fraction; write `?` for each one the learner fills in, and make the question a `list` with one `labels` entry for each blank, in the ' +
   'order of the tree, then the asked value), and `timeline` for financial maths (the periods, the same payment `every` period, and `marks` such as `F = ?`). ' +

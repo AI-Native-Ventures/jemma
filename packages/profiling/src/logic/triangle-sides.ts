@@ -1,0 +1,172 @@
+import type { TriangleSpec } from '../schemas/diagram'
+
+/**
+ * P204: where the side labels of a triangle picture go.
+ *
+ * The picture draws side i from corner i to corner i + 1 (side 2 runs from the last corner back to the first). So side i faces corner (i + 2) % 3,
+ * and in a right triangle with the right angle at corner k the hypotenuse, the side that does not touch the right angle, is side (k + 1) % 3.
+ * The lesson writer often wrote side i as the side opposite corner i instead. `triangleSidesProblem` is the save gate for that (it only refuses on
+ * what it can check, never on a guess), and `repairTriangleSides` moves the labels of a stored picture from the opposite-corner order to this one.
+ */
+
+type Sides = Pick<TriangleSpec, 'angles' | 'sides' | 'rightAngleAt'>
+
+/** The three angles add up to 180 within this many degrees (the same half a degree the picture gate and the drawing use). */
+const ANGLE_SUM_TOLERANCE = 0.5
+/** A set of lengths fits a right triangle when the hypotenuse is within this share of the one the two legs give. */
+const FIT = 0.01
+
+/** A label that is a number with an optional unit: `5`, `5 cm`, `9,43 cm`, `4 units`. Anything else (`x`, `?`, `AB = 6`, a word) is not a plain length. */
+export function parseLength(label: string): { value: number; unit: string } | null {
+  const m = /^\s*(\d+(?:[.,]\d+)?)\s*(cm|mm|m|km|units?)?\s*$/i.exec(label)
+  if (!m) return null
+  const unit = (m[2] ?? '').toLowerCase()
+  return { value: Number(m[1]!.replace(',', '.')), unit: unit === 'unit' ? 'units' : unit }
+}
+
+/** A label that names the hypotenuse: "hypotenuse", "hyp", "side hyp", in any case. */
+const HYPOTENUSE = /\bhyp(?:ot[h]?enuse)?\b/i
+
+/** Side i faces this corner. */
+const faces = (i: number) => (i + 2) % 3
+
+/** The three lengths of a set of labels, when all three are plain lengths in the same unit. */
+function lengthsOf(sides: string[]): number[] | null {
+  const parsed = sides.map(parseLength)
+  if (parsed.some((p) => p === null)) return null
+  const units = new Set(parsed.map((p) => p!.unit))
+  return units.size === 1 ? parsed.map((p) => p!.value) : null
+}
+
+function anglesOf(s: Sides): number[] | null {
+  const a = s.angles
+  if (!a || a.length !== 3 || !a.every((v) => Number.isFinite(v) && v > 0)) return null
+  return Math.abs(a[0]! + a[1]! + a[2]! - 180) <= ANGLE_SUM_TOLERANCE ? a : null
+}
+
+/** The order of the labels, in plain words, with the place of the hypotenuse for this right angle. */
+const order = (k: number, h: number) =>
+  `sides[0] runs from corner 0 to corner 1, sides[1] from corner 1 to corner 2 and sides[2] from corner 2 back to corner 0, so a side is not opposite the corner with its number. ` +
+  `The hypotenuse is the side that does not touch the right angle: with rightAngleAt ${k} it is sides[${h}]`
+
+const hypotenuseProblem = (k: number, h: number) => `a label that says hypotenuse must be on the side opposite the right angle. ${order(k, h)}`
+const longestProblem = (k: number, h: number) => `the longest side of a right triangle is the hypotenuse, and it must be on the side opposite the right angle. ${order(k, h)}`
+const fitProblem = 'the three side lengths do not make a right triangle: the two shorter sides squared must add up to the longest side squared'
+const angleProblem =
+  'a longer side must face a bigger angle. sides[i] runs from corner i to corner i + 1 (sides[2] runs back to corner 0), so it faces corner (i + 2) % 3: ' +
+  'sides[0] faces corner 2, sides[1] faces corner 0 and sides[2] faces corner 1'
+
+/** What is wrong with the side labels, and whether anything could be checked at all. */
+function inspect(s: Sides): { problem: string | null; checked: boolean } {
+  const sides = s.sides
+  if (!sides || sides.length !== 3) return { problem: null, checked: false }
+  const k = s.rightAngleAt
+  const h = k === undefined ? undefined : (k + 1) % 3
+  let checked = false
+  if (k !== undefined && h !== undefined) {
+    const named = sides.flatMap((label, i) => (HYPOTENUSE.test(label) ? [i] : []))
+    if (named.length) {
+      checked = true
+      if (named.some((i) => i !== h)) return { problem: hypotenuseProblem(k, h), checked }
+    }
+  }
+  const lengths = lengthsOf(sides)
+  if (lengths) {
+    if (k !== undefined && h !== undefined) {
+      checked = true
+      const c = lengths[h]!
+      if (lengths.some((v, i) => i !== h && v >= c)) return { problem: longestProblem(k, h), checked }
+      const legs = lengths.filter((_, i) => i !== h)
+      if (Math.abs(Math.sqrt(legs[0]! ** 2 + legs[1]! ** 2) - c) / c > FIT) return { problem: fitProblem, checked }
+    }
+    const angles = anglesOf(s)
+    if (angles) {
+      checked = true
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (lengths[i]! > lengths[j]! && !(angles[faces(i)]! > angles[faces(j)]!)) return { problem: angleProblem, checked }
+    }
+  }
+  return { problem: null, checked }
+}
+
+/** Why the side labels of a triangle are on the wrong sides, or null (nothing wrong that can be checked). Used by the picture gate. */
+export function triangleSidesProblem(s: Sides): string | null {
+  return inspect(s).problem
+}
+
+export type RepairVerdict =
+  /** The labels were on the wrong sides in the opposite-corner order, and now are not. */
+  | 'fixed'
+  /** Something was checkable and is right. */
+  | 'fine'
+  /** Nothing could be checked (a leg called x, a word that is not the hypotenuse): left as it is. */
+  | 'unsure'
+  /** Wrong, but the opposite-corner order does not explain it, or the moved labels would still fail: left as it is. */
+  | 'stuck'
+  /** No side labels. */
+  | 'none'
+
+/** The labels moved from the opposite-corner order to the order of the drawing: new[j] = old[(j + 2) % 3]. */
+const moved = (sides: string[]) => [sides[2]!, sides[0]!, sides[1]!]
+
+/** Does the evidence say the labels were written with side i opposite corner i? */
+function readOppositeCorner(s: Sides): boolean {
+  const sides = s.sides!
+  const k = s.rightAngleAt
+  if (k !== undefined && HYPOTENUSE.test(sides[k]!)) return true
+  const lengths = lengthsOf(sides)
+  if (!lengths) return false
+  if (k !== undefined && lengths.every((v, i) => i === k || lengths[k]! > v)) return true
+  const angles = anglesOf(s)
+  if (!angles) return false
+  const differs = lengths.some((v) => v !== lengths[0])
+  return differs && lengths.every((a, i) => lengths.every((b, j) => !(a > b) || angles[i]! > angles[j]!))
+}
+
+/**
+ * The picture with its side labels moved to the right sides, only when the evidence shows the opposite-corner order and the moved picture passes
+ * the gate; anything else comes back as it was (the same object). A picture that passes the gate is never changed.
+ */
+export function repairTriangleSides<T extends Sides>(spec: T): { verdict: RepairVerdict; spec: T } {
+  if (!spec.sides || spec.sides.length !== 3 || spec.sides.every((l) => !l.trim())) return { verdict: 'none', spec }
+  const { problem, checked } = inspect(spec)
+  if (!problem) return { verdict: checked ? 'fine' : 'unsure', spec }
+  if (readOppositeCorner(spec)) {
+    const candidate = { ...spec, sides: moved(spec.sides) }
+    if (inspect(candidate).problem === null) return { verdict: 'fixed', spec: candidate }
+  }
+  return { verdict: 'stuck', spec }
+}
+
+export type TriangleChange = { path: string; verdict: RepairVerdict; before: string[]; after: string[]; vertices: string[]; rightAngleAt?: number; angles?: number[] }
+
+/**
+ * Walks stored lesson content (any JSON), repairs every triangle that has side labels and returns the new content, with one entry for each of those
+ * triangles. The input is not changed.
+ */
+export function repairTrianglesIn(content: unknown): { content: unknown; changes: TriangleChange[]; changed: boolean } {
+  const changes: TriangleChange[] = []
+  const walk = (node: unknown, path: string): unknown => {
+    if (Array.isArray(node)) return node.map((item, i) => walk(item, `${path}${path ? '/' : ''}${i}`))
+    if (!node || typeof node !== 'object') return node
+    const obj = node as Record<string, unknown>
+    if (obj.kind === 'triangle' && Array.isArray(obj.vertices) && Array.isArray(obj.sides) && obj.sides.every((l) => typeof l === 'string')) {
+      const spec = obj as unknown as TriangleSpec
+      const result = repairTriangleSides(spec)
+      if (result.verdict !== 'none') {
+        changes.push({
+          path,
+          verdict: result.verdict,
+          before: spec.sides!,
+          after: result.spec.sides!,
+          vertices: spec.vertices,
+          ...(spec.rightAngleAt !== undefined ? { rightAngleAt: spec.rightAngleAt } : {}),
+          ...(spec.angles ? { angles: spec.angles } : {}),
+        })
+      }
+      return { ...obj, ...(result.verdict === 'fixed' ? { sides: result.spec.sides } : {}) }
+    }
+    return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, walk(value, `${path}${path ? '/' : ''}${key}`)]))
+  }
+  const out = walk(content, '')
+  return { content: out, changes, changed: changes.some((c) => c.verdict === 'fixed') }
+}

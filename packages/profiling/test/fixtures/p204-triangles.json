@@ -1,0 +1,19 @@
+[
+  {"lesson":"6ff6ec79","note":"hyp first, right angle at A","spec":{"kind":"triangle","vertices":["A","B","C"],"angles":[90,56.3,33.7],"sides":["hypotenuse","adjacent","opposite"],"rightAngleAt":0}},
+  {"lesson":"db351bca","note":"hyp first, right angle at B","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["hypotenuse","opposite","adjacent"],"rightAngleAt":1}},
+  {"lesson":"48b85b8d","note":"hyp last, right angle at C","spec":{"kind":"triangle","vertices":["A","B","C"],"angles":[30,60,90],"sides":["adjacent","opposite","hypotenuse"],"rightAngleAt":2}},
+  {"lesson":"41281cd7","note":"hyp last with words, right angle at C","spec":{"kind":"triangle","vertices":["A","B","C"],"angles":[30,60,90],"sides":["opposite A","adjacent to A","hypotenuse"],"rightAngleAt":2}},
+  {"lesson":"e2cb922f","note":"6-8-10, right angle at C, longest last","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["6 cm","8 cm","10 cm"],"rightAngleAt":2}},
+  {"lesson":"243cb8ee","note":"3-4-5, right angle at C, longest last","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["3 cm","4 cm","5 cm"],"rightAngleAt":2}},
+  {"lesson":"7efde62d","note":"3-4-5 plain numbers, longest last","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["3","4","5"],"rightAngleAt":2}},
+  {"lesson":"680ec8b3","note":"13-5-12, right angle at C, longest first (right)","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["13 cm","5 cm","12 cm"],"rightAngleAt":2}},
+  {"lesson":"a55dcd35","note":"8-6-10, right angle at L, longest last (right)","spec":{"kind":"triangle","vertices":["K","L","M"],"sides":["8 cm","6 cm","10 cm"],"rightAngleAt":1}},
+  {"lesson":"c78562ad","note":"9,43 with a comma, right angle at C (right)","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["9,43 cm","8 cm","5 cm"],"rightAngleAt":2}},
+  {"lesson":"e2cb922f","note":"12-9-15, right angle at A, wrong either way","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["12 cm","9 cm","15 cm"],"rightAngleAt":0}},
+  {"lesson":"97216c4d","note":"angles 37 53 90 with 3-4-5 (wrong)","spec":{"kind":"triangle","vertices":["A","B","C"],"angles":[37,53,90],"sides":["3 cm","4 cm","5 cm"],"rightAngleAt":2}},
+  {"lesson":"97216c4d","note":"angles 50 50 80 with 5-5-6 (wrong)","spec":{"kind":"triangle","vertices":["P","Q","R"],"angles":[50,50,80],"sides":["5 cm","5 cm","6 cm"]}},
+  {"lesson":"e26d8377","note":"angles 50 60 70 with 6-4-5 (right)","spec":{"kind":"triangle","vertices":["A","B","C"],"angles":[50,60,70],"sides":["6","4","5"]}},
+  {"lesson":"f4c3051f","note":"3 x 5, right angle at C (cannot check)","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["3","x","5"],"rightAngleAt":2}},
+  {"lesson":"243ff093","note":"5 ? 13, right angle at A (cannot check)","spec":{"kind":"triangle","vertices":["A","B","C"],"sides":["5","?","13"],"rightAngleAt":0}},
+  {"lesson":"9ec05042","note":"slant height words (cannot check)","spec":{"kind":"triangle","vertices":["Apex","Centre","Edge"],"sides":["slant height","perpendicular height","radius"],"rightAngleAt":1}}
+]
