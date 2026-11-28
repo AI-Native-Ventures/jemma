@@ -131,20 +131,27 @@ export function buildMyMaths(input: MyMathsInput): MyMaths {
 
   // Suggested for you, at most three: the open gaps in the planner's order, then the fixed gap pickPractice would pick, and only when the
   // learner has no gap at all, the weakest strand of the past records or the first topic of the term.
-  const suggestions: MyMathsSuggestion[] = open.slice(0, MAX_SUGGESTIONS).map((g) => {
-    const gap = toGap(g)
-    return { topicId: gap.topicId, topicName: gap.topicName, family: gap.family ?? '', why: g.stage === 'new' ? 'new' : 'practising', reason: g.stage === 'new' ? 'To fix' : 'Practising', score: gap.score }
-  })
-  // P202: the level check comes after the open gaps (practice is newer evidence than a check) and before today's fallback. A check topic with no
-  // score of the learner yet is suggested: the topics to start with first, then the ones too early to tell, each in the order of the check. A topic
-  // the check found solid is left out of the fallback picks while another choice exists. A check topic that is not on the map shown is ignored.
   const checked = (input.levelCheck ?? []).flatMap((r) => {
     const topic = topics.find((t) => r.topicId !== null && t.id === r.topicId) ?? topics.find((t) => same(t.name, r.topicName))
     return topic ? [{ topic, verdict: r.verdict }] : []
   })
   const sameTopic = (a: { topicId: string | null; topicName: string }, b: { topicId: string | null; topicName: string }) =>
     (a.topicId !== null && a.topicId === b.topicId) || same(a.topicName, b.topicName)
+  // P203: a finished check turns each of its start topics into an open gap, so those topics arrive here as gaps. An open gap on a topic the newest check
+  // found "start" that the learner has not practised yet says so ("Your level check says start here"); once practised it is an ordinary gap.
+  const startsHere = (g: MyMathsGap) =>
+    g.score.asked === 0 && checked.some((c) => c.verdict === 'start' && sameTopic({ topicId: c.topic.id, topicName: c.topic.name }, g))
+  const suggestions: MyMathsSuggestion[] = open.slice(0, MAX_SUGGESTIONS).map((g) => {
+    const gap = toGap(g)
+    const base = { topicId: gap.topicId, topicName: gap.topicName, family: gap.family ?? '', score: gap.score }
+    // Only the words change: the place, the kind of suggestion (`why`) and what the fallback passes over stay as they were.
+    const reason = startsHere(gap) ? 'Your level check says start here' : g.stage === 'new' ? 'To fix' : 'Practising'
+    return { ...base, why: g.stage === 'new' ? 'new' : 'practising', reason }
+  })
   const isSolid = (t: { topicId: string | null; topicName: string }) => checked.some((c) => c.verdict === 'solid' && sameTopic({ topicId: c.topic.id, topicName: c.topic.name }, t))
+  // P202: the level check comes after the open gaps (practice is newer evidence than a check) and before today's fallback. A check topic with no
+  // score of the learner yet is suggested: the topics to start with first, then the ones too early to tell, each in the order of the check. A topic
+  // the check found solid is left out of the fallback picks while another choice exists. A check topic that is not on the map shown is ignored.
   const fromLevel: MyMathsSuggestion[] = []
   for (const verdict of ['start', 'unsure'] as const) {
     for (const c of checked.filter((x) => x.verdict === verdict)) {

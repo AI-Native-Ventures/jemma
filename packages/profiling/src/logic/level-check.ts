@@ -75,14 +75,20 @@ export function firstToLearn(results: LevelTopicResult[]): LevelTopicResult | nu
 
 const lowerFirst = (s: string): string => (s.length > 1 && s[1] === s[1]!.toLowerCase() ? s[0]!.toLowerCase() + s.slice(1) : s)
 
-/** The parent's one-line answer, with the learner's name and never he or she: what the learner is solid on, and where to start. */
+/** Topic names in plain words: "a", "a and b", "a, b and c". */
+const namesOf = (results: LevelTopicResult[]): string => {
+  const names = results.map((r) => lowerFirst(r.topicName))
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** The parent's one-line answer, with the learner's name and never he or she: every topic the learner is solid on, and where to start. */
 export function levelHeadline(name: string, results: LevelTopicResult[]): string {
   const solid = results.filter((r) => r.verdict === 'solid')
   const start = results.find((r) => r.verdict === 'start')
   if (results.length === 0) return `${name} has not done the level check yet.`
   if (solid.length === results.length) return `${name} is solid on all ${results.length} topics of the check.`
-  if (solid.length > 0 && start) return `${name} is solid on ${lowerFirst(solid[0]!.topicName)}. ${start.topicName} is where to start.`
+  if (solid.length > 0 && start) return `${name} is solid on ${namesOf(solid)}. ${start.topicName} is where to start.`
   if (start) return `${start.topicName} is where ${name} starts.`
-  if (solid.length > 0) return `${name} is solid on ${lowerFirst(solid[0]!.topicName)}. Jemma checks the rest in the lessons.`
+  if (solid.length > 0) return `${name} is solid on ${namesOf(solid)}. Jemma checks the rest in the lessons.`
   return `Too early to tell. Jemma checks again in ${name}'s lessons.`
 }

@@ -78,6 +78,22 @@ describe('what a level check finds', () => {
     expect(levelHeadline('Lesedi', [r('Shapes', 'solid'), r('Patterns', 'unsure')])).toBe('Lesedi is solid on shapes. Jemma checks the rest in the lessons.')
     for (const line of [levelHeadline('Lesedi', [r('A', 'solid'), r('B', 'start')]), levelHeadline('Lesedi', [])]) expect(line).not.toMatch(/\b(he|she|his|her)\b/i)
   })
+
+  test("P203: the parent's line names every solid topic, in plain words", () => {
+    const r = (topicName: string, verdict: 'solid' | 'start' | 'unsure') => ({ topicId: null, topicName, right: 0, of: 2, verdict })
+    const two = [r('Algebraic expressions', 'solid'), r('Patterns', 'solid'), r('Trigonometry', 'start'), r('Functions', 'start')]
+    expect(levelHeadline('Amina', two)).toBe('Amina is solid on algebraic expressions and patterns. Trigonometry is where to start.')
+    const three = [r('Algebraic expressions', 'solid'), r('Patterns', 'solid'), r('Shapes', 'solid'), r('Trigonometry', 'start')]
+    expect(levelHeadline('Amina', three)).toBe('Amina is solid on algebraic expressions, patterns and shapes. Trigonometry is where to start.')
+    // With nothing to start on, every solid topic is named too.
+    expect(levelHeadline('Amina', [r('Algebraic expressions', 'solid'), r('Patterns', 'solid'), r('Shapes', 'unsure')])).toBe(
+      'Amina is solid on algebraic expressions and patterns. Jemma checks the rest in the lessons.',
+    )
+    for (const line of [levelHeadline('Amina', two), levelHeadline('Amina', three)]) {
+      expect(line).not.toMatch(/\b(he|she|his|her)\b/i)
+      expect(line).not.toMatch(new RegExp(`[${String.fromCharCode(0x2014)}${String.fromCharCode(0x2013)}]`))
+    }
+  })
 })
 
 const q = (prompt: string, answer: string, difficulty: 1 | 2, answerKind: 'whole' | 'choice' = 'whole', choices?: string[]) => ({
