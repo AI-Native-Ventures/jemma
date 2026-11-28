@@ -1,5 +1,6 @@
 import type { SeniorDiagramSpec } from '../schemas/diagram'
 import { angleKind, balanceSolution, cornerAngle, daysIn, factorTreeOf, flowOutput, isSymmetryLine, labelDegrees, MONEY_VALUES, percentPart, tilesOf } from './question-pictures'
+import { triangleSidesProblem } from './triangle-sides'
 
 /**
  * Does a picture of the two senior kinds make sense? `null` when it does, else a short plain reason.
@@ -63,7 +64,8 @@ function triangleProblem(s: Triangle): string | null {
   }
   if (s.sides && s.sides.length !== 3) return 'the triangle needs three side labels'
   if (s.angleLabels && s.angleLabels.length !== 3) return 'the triangle needs three angle labels'
-  return null
+  // P204: the side labels must be on the sides they name (side i runs from corner i to corner i + 1).
+  return triangleSidesProblem(s)
 }
 
 type BoxPlot = Extract<SeniorDiagramSpec, { kind: 'box_plot' }>
