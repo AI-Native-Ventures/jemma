@@ -34,7 +34,7 @@ describe('parseLength: a plain length is a number with an optional unit', () => 
     ['1 unit', 1, 'units'],
   ])('%s is a length', (text, value, unit) => expect(parseLength(text)).toEqual({ value, unit }))
 
-  test.each(['x', '?', 'AB = 6 cm', 'hypotenuse', '', '5 cm2', '2sqrt(13)', 'a', '5 x'])('%s is not a plain length', (text) => expect(parseLength(text)).toBeNull())
+  test.each(['x', '?', 'AB = 6 cm', 'hypotenuse', '', '5 cm2', 'a', '5 x'])('%s is not a plain length', (text) => expect(parseLength(text)).toBeNull())
 })
 
 describe('the gate: the hypotenuse word must be on side (rightAngleAt + 1) % 3', () => {

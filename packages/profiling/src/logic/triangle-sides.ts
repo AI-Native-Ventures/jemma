@@ -16,12 +16,28 @@ const ANGLE_SUM_TOLERANCE = 0.5
 /** A set of lengths fits a right triangle when the hypotenuse is within this share of the one the two legs give. */
 const FIT = 0.01
 
-/** A label that is a number with an optional unit: `5`, `5 cm`, `9,43 cm`, `4 units`. Anything else (`x`, `?`, `AB = 6`, a word) is not a plain length. */
+const UNIT = '(cm|mm|m|km|units?)'
+const NUMBER = '\\d+(?:[.,]\\d+)?'
+const PLAIN_LENGTH = new RegExp(`^\\s*(${NUMBER})\\s*${UNIT}?\\s*$`, 'i')
+/** A surd: an optional coefficient, `√` or `sqrt`, a number (optionally in parentheses), then an optional unit: `√97`, `2√3 cm`, `sqrt(2)`, `2sqrt(13)`, `√(65)`. */
+const SURD_LENGTH = new RegExp(`^\\s*(?:(${NUMBER})\\s*)?(?:√|sqrt)\\s*(?:\\(\\s*(${NUMBER})\\s*\\)|(${NUMBER}))\\s*${UNIT}?\\s*$`, 'i')
+
+/**
+ * A label that is a number or a square-root number with an optional unit: `5`, `5 cm`, `9,43 cm`, `4 units`, `√97`, `2√3 cm`, `sqrt(2)`.
+ * Anything else (`x`, `?`, `AB = 6`, `x√3`, `√x`, `√3/2`, a word) is not a plain length.
+ */
 export function parseLength(label: string): { value: number; unit: string } | null {
-  const m = /^\s*(\d+(?:[.,]\d+)?)\s*(cm|mm|m|km|units?)?\s*$/i.exec(label)
-  if (!m) return null
-  const unit = (m[2] ?? '').toLowerCase()
-  return { value: Number(m[1]!.replace(',', '.')), unit: unit === 'unit' ? 'units' : unit }
+  const toNumber = (text: string) => Number(text.replace(',', '.'))
+  const unitOf = (raw: string | undefined) => {
+    const unit = (raw ?? '').toLowerCase()
+    return unit === 'unit' ? 'units' : unit
+  }
+  const plain = PLAIN_LENGTH.exec(label)
+  if (plain) return { value: toNumber(plain[1]!), unit: unitOf(plain[2]) }
+  const surd = SURD_LENGTH.exec(label)
+  if (!surd) return null
+  const coefficient = surd[1] === undefined ? 1 : toNumber(surd[1])
+  return { value: coefficient * Math.sqrt(toNumber((surd[2] ?? surd[3])!)), unit: unitOf(surd[4]) }
 }
 
 /** A label that names the hypotenuse: "hypotenuse", "hyp", "side hyp", in any case. */
