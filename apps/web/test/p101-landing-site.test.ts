@@ -330,8 +330,8 @@ describe('the Cloudflare config of the app', () => {
     expect(config.name).toBe('jemma-web')
   })
 
-  it('has Workers Logs on (P203)', () => {
-    expect(config.observability).toEqual({ enabled: true })
+  it('has Workers Logs on, without query strings (P203, P203b: sign-in addresses carry the email)', () => {
+    expect(config.observability).toEqual({ enabled: true, redact_query_string: true })
   })
 })
 
