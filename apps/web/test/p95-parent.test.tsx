@@ -19,6 +19,7 @@ vi.mock('../app/p/[childId]/learn/handover/own-actions', () => ({
   startOwnPractice: async (childId: string) => {
     state.started.push(childId)
   },
+  startLevelCheckFor: async () => undefined,
 }))
 
 import ParentLearnPage from '../app/p/[childId]/learn/page'
