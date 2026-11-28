@@ -329,6 +329,10 @@ describe('the Cloudflare config of the app', () => {
     expect(config.vars).toEqual({ LANDING_URL: LANDING })
     expect(config.name).toBe('jemma-web')
   })
+
+  it('has Workers Logs on (P203)', () => {
+    expect(config.observability).toEqual({ enabled: true })
+  })
 })
 
 describe('the whole site folder', () => {
