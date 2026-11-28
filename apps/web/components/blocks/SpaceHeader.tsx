@@ -10,7 +10,7 @@ export type SpaceHeaderProps = {
   demo?: boolean
   /** Where the Demo badge goes (the "switch who you are" screen). */
   demoHref?: string
-  /** Where the bell goes. `null` shows no bell. */
+  /** Where the bell goes. Omitted or `null` shows no bell (P201: no screen links to a notifications page that does not exist). */
   notificationsHref?: string | null
   /** Unread count; the gold dot shows when above 0. */
   unread?: number
@@ -28,7 +28,7 @@ export function SpaceHeader({
   settingsHref,
   demo,
   demoHref = '/demo',
-  notificationsHref = '/notifications',
+  notificationsHref = null,
   unread = 0,
   avatar,
   settingsLabel = 'Settings',

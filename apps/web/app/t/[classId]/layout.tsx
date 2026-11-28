@@ -48,6 +48,7 @@ export default async function TeacherClassLayout({
         user={{ name: profile.display_name, initials }}
         settingsHref={settingsHref}
         base={base}
+        notificationsHref={`${base}/notifications`}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <SpaceHeader

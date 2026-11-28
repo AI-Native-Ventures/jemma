@@ -83,7 +83,8 @@ export function FractionBar(props: FractionBarProps) {
   const q = props.variant === 'question'
   const firstShaded = rows.findIndex((r) => r.shaded > 0)
   // P166: a question's bars take only the room they need, and with no label beside them they sit in the middle.
-  const height = q ? 30 + rows.length * 50 : Math.max(190, 26 + rows.length * 50 + 14)
+  // P201: the card (the results) takes only the room the bars need too: a fixed 190 left a tall empty gap under them.
+  const height = 30 + rows.length * 50
   const x0 = q && rows.every((r) => !r.label) ? (285 - W) / 2 : X
   return (
     <Svg width={285} height={height} label={describeFractionBar(props)}>
