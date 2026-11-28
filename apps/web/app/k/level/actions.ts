@@ -13,8 +13,14 @@ import { questionFor } from './question'
 // P163: the level check's actions, for the learner of the request in their own space (`myChild`). The questions and their answers stay on the server:
 // the screen gets one question at a time without its answer, and no answer is ever said to be right or wrong.
 
-type Done = { first: string | null }
+type Done = { first: string | null; firstId: string | null }
 export type LevelStep = { next: QuestionForChild | null; done: Done | null }
+
+/** The end of a check: the first topic to learn, by name and by id (for its Practise button). */
+function doneOf(results: LevelTopicResult[]): Done {
+  const first = firstToLearn(results)
+  return { first: first?.topicName ?? null, firstId: first?.topicId ?? null }
+}
 
 async function learnerOfOwnSpace() {
   const { child } = await myChild()
@@ -71,7 +77,7 @@ export async function answerLevel(checkId: string, n: number, value: string | nu
   const admin = createSupabaseAdmin()
   const check = await latestLevelCheck(admin, child.id)
   if (!check || check.id !== checkId) throw new Error('This check is not yours')
-  if (check.status === 'done') return { next: null, done: { first: firstToLearn(resultsOf(check))?.topicName ?? null } }
+  if (check.status === 'done') return { next: null, done: doneOf(resultsOf(check)) }
   if (check.status !== 'ready') throw new Error('The questions are not ready yet')
   const at = check.answers.length + 1
   if (n < at) return { next: questionFor(check, at), done: null }
@@ -105,7 +111,7 @@ export async function answerLevel(checkId: string, n: number, value: string | nu
 
   const results = resultsOf({ ...check, answers })
   await afterCheck(child.id, results)
-  return { next: null, done: { first: firstToLearn(results)?.topicName ?? null } }
+  return { next: null, done: doneOf(results) }
 }
 
 /**

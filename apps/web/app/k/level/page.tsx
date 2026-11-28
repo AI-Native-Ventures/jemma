@@ -9,6 +9,12 @@ import { LevelTop } from './_parts/LevelScreens'
 import { LevelFlow, type LevelFlowProps } from './LevelFlow'
 import { questionFor } from './question'
 
+/** The end of a finished check: the first topic to learn, by name and by id (for its Practise button). */
+const doneOf = (check: Parameters<typeof resultsOf>[0]) => {
+  const first = firstToLearn(resultsOf(check))
+  return { first: first?.topicName ?? null, firstId: first?.topicId ?? null }
+}
+
 export const metadata: Metadata = { title: 'Find my level' }
 export const dynamic = 'force-dynamic'
 
@@ -24,7 +30,7 @@ export default async function LevelPage() {
   const base = { firstName: child.first_name, grade: check?.grade ?? child.grade ?? 1 }
 
   let props: LevelFlowProps = { ...base, state: 'start' }
-  if (check?.status === 'done') props = { ...base, state: 'done', first: firstToLearn(resultsOf(check))?.topicName ?? null }
+  if (check?.status === 'done') props = { ...base, state: 'done', ...doneOf(check) }
   else if (check?.status === 'failed') props = { ...base, state: 'failed' }
   else if (check?.status === 'writing') {
     // A write that ended failed for good shows as a failure, with Try again; anything else is still being written.
@@ -32,7 +38,7 @@ export default async function LevelPage() {
     props = { ...base, state: event?.status === 'failed' || event?.status === 'cancelled' ? 'failed' : 'writing' }
   } else if (check?.status === 'ready') {
     const question = questionFor(check, check.answers.length + 1)
-    props = question ? { ...base, state: 'ready', checkId: check.id, question } : { ...base, state: 'done', first: firstToLearn(resultsOf(check))?.topicName ?? null }
+    props = question ? { ...base, state: 'ready', checkId: check.id, question } : { ...base, state: 'done', ...doneOf(check) }
   }
 
   return (

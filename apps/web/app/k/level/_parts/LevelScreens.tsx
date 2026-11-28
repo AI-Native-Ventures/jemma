@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { BeadRing, GemBurst } from '@/components/sa'
 import { PendingButton } from '@/components/ui/Button'
 import { IconLabel } from '@/components/ui/IconLabel'
+import { PractiseButton } from '../../Practise'
 
 // P163: the screens of the level check around its questions: the top bar, the start, Jemma writing the questions, a failure, and the end. The words
 // are for the learner: short, plain, no marks and no score.
@@ -111,8 +112,11 @@ export function LevelFailed({ pending, onRetry, error }: { pending: boolean; onR
   )
 }
 
-/** The end: no score, only that Jemma knows where to start, and the first topic. `first` is null when every topic was solid. */
-export function LevelDone({ firstName, first }: { firstName: string; first: string | null }) {
+/**
+ * The end: no score, only that Jemma knows where to start, and the first topic with a Practise button to start it at once (P202). `first` is null when every
+ * topic was solid: then there is no button, and My maths is the way on. `firstId` is the topic's id when it has one (the practice is found by name too).
+ */
+export function LevelDone({ firstName, first, firstId = null }: { firstName: string; first: string | null; firstId?: string | null }) {
   return (
     <main className="flex flex-1 flex-col gap-6 px-5 pt-8 pb-7">
       <div className="flex flex-col items-center gap-3 text-center">
@@ -133,7 +137,8 @@ export function LevelDone({ firstName, first }: { firstName: string; first: stri
         </section>
       )}
       <div className="flex-1" />
-      <Link href="/k" className={big}>
+      {first ? <PractiseButton choice={{ topicId: firstId, topicName: first }} size="big" /> : null}
+      <Link href="/k" className={first ? quiet : big}>
         Go to my maths
       </Link>
       <Link href="/k/maths" className={quiet}>
