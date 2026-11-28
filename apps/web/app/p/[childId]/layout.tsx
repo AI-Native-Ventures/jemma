@@ -54,7 +54,7 @@ export default async function ParentChildLayout({
         settingsHref={settingsHref}
         base={base}
         only={only}
-        notificationsHref={alone ? null : undefined}
+        notificationsHref={alone ? null : `${base}/notifications`}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <SpaceHeader

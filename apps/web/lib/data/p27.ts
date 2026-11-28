@@ -7,7 +7,7 @@ import { isIndependent, isOwnRecord } from '@jemma/profiling/own-names'
 import { QuestionSchema, StoredLessonSchema, type Lesson, type SeniorDiagramSpec } from '@jemma/profiling/schemas'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { stripQuestion, type QuestionForChild } from '@/app/k/session/[sessionId]/logic'
+import { isSeniorGrade, stripQuestion, type QuestionForChild } from '@/app/k/session/[sessionId]/logic'
 import { defaultOwnClass } from '@/lib/own-workspace'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { latestDoneLevelCheck, resultsOf } from './level-read'
@@ -314,7 +314,7 @@ export async function getSessionPage(sessionId: string): Promise<SessionPage> {
     sessionId: session.id,
     status: session.status,
     topic: session.topic_name ?? '',
-    warmup: warmup.map((q, i) => stripQuestion(q, { position: i + 1, phase: 'warmup', index: i + 1, of: warmup.length })),
+    warmup: warmup.map((q, i) => stripQuestion(q, { position: i + 1, phase: 'warmup', index: i + 1, of: warmup.length, ...(isSeniorGrade(child.grade) ? { senior: true } : {}) })),
     tryCount: session.question_count ?? 5,
   }
 }

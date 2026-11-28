@@ -31,8 +31,8 @@ export type BlockForChild = Exclude<TeachingBlock, { kind: 'try' }> | { kind: 't
 export type TeachingLessonForChild = Omit<TeachingLesson, 'blocks' | 'practice'> & { blocks: BlockForChild[]; practice: StrippedQuestion[] }
 
 /** The question without its answer. The same fields `stripQuestion` hands a session question, without where it stands in a run. */
-export function stripLessonQuestion(q: Question): StrippedQuestion {
-  const { position: _p, phase: _ph, index: _i, of: _o, ...rest } = stripQuestion(q, { position: 0, phase: 'try', index: 0, of: 0 })
+export function stripLessonQuestion(q: Question, senior = false): StrippedQuestion {
+  const { position: _p, phase: _ph, index: _i, of: _o, ...rest } = stripQuestion(q, { position: 0, phase: 'try', index: 0, of: 0, ...(senior ? { senior: true } : {}) })
   return rest
 }
 
@@ -52,11 +52,11 @@ export const forScreen = (q: StrippedQuestion, index: number, of: number): Quest
 })
 
 /** The lesson as the browser may hold it. The blocks keep their places, so an answer is sent as "block 6", and the server finds the question. */
-export function forChild(lesson: TeachingLesson): TeachingLessonForChild {
+export function forChild(lesson: TeachingLesson, senior = false): TeachingLessonForChild {
   return {
     ...lesson,
-    blocks: lesson.blocks.map((b): BlockForChild => (b.kind === 'try' ? { ...b, question: stripLessonQuestion(b.question) } : b)),
-    practice: lesson.practice.map(stripLessonQuestion),
+    blocks: lesson.blocks.map((b): BlockForChild => (b.kind === 'try' ? { ...b, question: stripLessonQuestion(b.question, senior) } : b)),
+    practice: lesson.practice.map((q) => stripLessonQuestion(q, senior)),
   }
 }
 

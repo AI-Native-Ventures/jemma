@@ -13,6 +13,7 @@ import {
   answerMaxLength,
   DEFAULT_TRY_COUNT,
   finishAnswer,
+  isSeniorGrade,
   isYoungGrade,
   LINES_ANSWER_MAX_LENGTH,
   nextInSequence,
@@ -47,6 +48,8 @@ type Run = {
   items: StoredItem[]
   /** The learner is in Grade 1 to 6 (P151): every question handed to the screen carries the flag that makes the new inputs bigger. */
   young: boolean
+  /** The learner is in Grade 7 to 12 (P201): every whole and decimal box of a question handed to the screen has a minus key. */
+  senior: boolean
 }
 
 const dayOf = (iso: string) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${iso}T00:00:00Z`).getUTCDay()]!
@@ -100,6 +103,7 @@ async function loadRun(sessionId: string): Promise<Run> {
     tryCount: session.question_count ?? DEFAULT_TRY_COUNT,
     items,
     young: isYoungGrade(grade),
+    senior: isSeniorGrade(grade),
   }
 }
 
@@ -125,7 +129,7 @@ function moveAlreadyMade(
 }
 
 /** The question as the learner's screen may hold it, with the flag of a young learner (Grade 1 to 6) when the learner is one. */
-const strip = (run: Run, q: Question, at: Parameters<typeof stripQuestion>[1]): QuestionForChild => stripQuestion(q, run.young ? { ...at, young: true } : at)
+const strip = (run: Run, q: Question, at: Parameters<typeof stripQuestion>[1]): QuestionForChild => stripQuestion(q, { ...at, ...(run.young ? { young: true } : {}), ...(run.senior ? { senior: true } : {}) })
 
 const stripNext = (run: Run, items: StoredItem[]): QuestionForChild | null => {
   const next = nextInSequence(run.warmup, run.lesson.questions, run.tryCount, items)

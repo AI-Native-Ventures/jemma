@@ -281,7 +281,7 @@ export type FirstPrinciplesReview = {
 }
 
 /** The P148 fields of a question for the child. Shape hints only: how many boxes, which clock, which unit. Never the key. */
-function quantityHints(q: Question): Pick<QuestionForChild, 'unit' | 'round' | 'timeStyle' | 'ratioParts' | 'signed'> {
+function quantityHints(q: Question, senior = false): Pick<QuestionForChild, 'unit' | 'round' | 'timeStyle' | 'ratioParts' | 'signed'> {
   const unit = q.unit?.trim()
   const shown = q.answerKind === 'number' || q.answerKind === 'whole' || q.answerKind === 'decimal'
   const timeStyle = q.answerKind === 'time' ? timeStyleOf(q.answer) : null
@@ -291,18 +291,23 @@ function quantityHints(q: Question): Pick<QuestionForChild, 'unit' | 'round' | '
     ...(shown && q.round !== undefined ? { round: q.round } : {}),
     ...(timeStyle ? { timeStyle } : {}),
     ...(ratioParts ? { ratioParts } : {}),
-    ...((q.answerKind === 'whole' || q.answerKind === 'decimal') && isSeniorQuestion(q) ? { signed: true as const } : {}),
+    // P201: a learner of Grade 7 to 12 gets the minus key on every whole and decimal box, from the grade of the lesson and never from the answer (its sign would leak).
+    // A question with worked steps, a senior picture or a form is still read as senior when the grade is not known (the tour, a level check without a grade).
+    ...((q.answerKind === 'whole' || q.answerKind === 'decimal') && (senior || isSeniorQuestion(q)) ? { signed: true as const } : {}),
   }
 }
 
 /** A learner of Grade 1 to 6 (P151): the screens of the new answer kinds are drawn bigger for them. */
 export const isYoungGrade = (grade: unknown): boolean => typeof grade === 'number' && Number.isInteger(grade) && grade >= 1 && grade <= 6
 
+/** A learner of Grade 7 to 12 (P201): the whole and decimal boxes of their lessons have a minus key, whatever the answer is. */
+export const isSeniorGrade = (grade: unknown): boolean => typeof grade === 'number' && Number.isInteger(grade) && grade >= 7 && grade <= 12
+
 const withoutSign = ({ signed: _signed, ...rest }: ReturnType<typeof quantityHints>) => rest
 
 export function stripQuestion(
   q: Question,
-  at: { position: number; phase: Phase; index: number; of: number; young?: boolean },
+  at: { position: number; phase: Phase; index: number; of: number; young?: boolean; senior?: boolean },
 ): QuestionForChild {
   return {
     position: at.position,
@@ -320,7 +325,7 @@ export function stripQuestion(
     ...(q.diagram ? { diagram: q.diagram } : {}),
     ...answerFactsOf(q),
     // A learner of Grade 1 to 6 never gets the minus key (P151), whatever the question holds: they work with whole numbers and measures.
-    ...(at.young ? withoutSign(quantityHints(q)) : quantityHints(q)),
+    ...(at.young ? withoutSign(quantityHints(q)) : quantityHints(q, at.senior === true)),
     ...(q.answerKind === 'equation' && isInequalityKey(q.answer) ? { answerShape: 'inequality' as const } : q.answerKind === 'equation' && isPairKey(q.answer) ? { answerShape: 'pair' as const } : {}),
     // P150: a count, the labels, the items to put in order (shuffled), the table with its blanks: never the key's values or order.
     ...listAnswerParts(q),

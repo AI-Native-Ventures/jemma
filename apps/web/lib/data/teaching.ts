@@ -4,6 +4,7 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { HANDOVER_COOKIE, isOwnHandover, verifyHandover } from '@/lib/handover'
 import { buildEntries, forChild, isUuid, readyLessons, type LessonRow, type LibraryEntry, type TeachingLessonForChild } from '@/lib/teaching'
 import { classIdsOfChild } from '@/lib/topics'
+import { isSeniorGrade } from '@/app/k/session/[sessionId]/logic'
 import { myChild } from './p27'
 
 // The teaching library as the learner's screens read it (P144). The lessons are global (one set for each grade and CAPS topic name, written once, the same
@@ -106,7 +107,8 @@ export async function topicLesson(id: string): Promise<{ entry: LibraryEntry; le
     const { lesson, source } = stored
     return {
       entry: { id, position: lesson.position, title: lesson.title, minutes: lesson.minutes, done: !!progress?.finished_at, started: !!progress },
-      lesson: forChild(lesson),
+      // P201: a learner of Grade 7 to 12 has the minus key on a whole or a decimal answer, as in a session.
+      lesson: forChild(lesson, isSeniorGrade(child.grade)),
       source,
     }
   } catch {
