@@ -40,7 +40,7 @@ vi.mock('@/lib/data/p36', () => ({ getProfileExtras: async () => ({}) }))
 vi.mock('@/lib/data/p52', () => ({ getSharedLongView: async () => null }))
 vi.mock('@/lib/data/p22', async (orig) => ({ ...(await orig<typeof import('../lib/data/p22')>()), findClass: async () => null }))
 vi.mock('../app/p/add/actions', () => ({ addChildAlone: vi.fn(), findClass: vi.fn(), requestLink: vi.fn() }))
-vi.mock('../app/p/[childId]/learn/handover/own-actions', () => ({ startOwnPractice: async () => undefined }))
+vi.mock('../app/p/[childId]/learn/handover/own-actions', () => ({ startOwnPractice: async () => undefined, startLevelCheckFor: async () => undefined }))
 vi.mock('../app/p/[childId]/settings/actions', () => ({ setChildPin: async () => ({ ok: true, code: 'K7M2QX' }) }))
 
 import { ParentCodeCard } from '../app/k/me/ParentCodeCard'
