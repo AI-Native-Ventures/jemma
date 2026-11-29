@@ -9,7 +9,8 @@
  *   unit     the unit is shown after the box; the answer may carry it (24 cm², 24cm^2, 24 cm2) or not; a different unit is a wrong answer
  *   money    R, a space or a comma between thousands, a comma or a point for the cents: R 15 386,42 = 15386.42 = 15 386,4199 (equal at the cent)
  *   percent  a key of 15% is also 0,15; a key that is a probability (0,25) is also 25% and 1/4; a key of 15 is still 15%
- *   round    "correct to 2 decimal places": an answer that rounds to the key at that many places is right, and a key with more places is rounded
+ *   round    "correct to 2 decimal places": an answer that rounds to the key at that many places is right, and a key with more places is rounded.
+ *            P206: an answer one either way in the last place is right too (the key may be rounded a hair differently from the true value)
  */
 
 import { MEANING_ANSWER_KINDS } from '../../schemas/lesson'
@@ -167,7 +168,8 @@ export function markQuantity(q: QuantityQuestion, typed: string, read: NumberRea
   if (k === null || a === null) return null
   if (close(k, a)) return RIGHT
 
-  if (q.round !== undefined && Number.isInteger(q.round) && q.round >= 0 && q.round <= MAX_ROUND && scaled(k, q.round) === scaled(a, q.round)) return RIGHT
+  // P206: one either way in the last place is right too (a key of 46,9 for "correct to 1 decimal place" when the true value is 46,96, which is 47,0).
+  if (q.round !== undefined && Number.isInteger(q.round) && q.round >= 0 && q.round <= MAX_ROUND && Math.abs(scaled(k, q.round) - scaled(a, q.round)) <= 1) return RIGHT
 
   if (kind === 'number') {
     const typedPercent = endsInPercent(typed)

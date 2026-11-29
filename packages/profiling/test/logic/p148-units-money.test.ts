@@ -188,13 +188,14 @@ describe('percent', () => {
 
 describe('rounding: "correct to 2 decimal places"', () => {
   const pi = q({ answer: '3,14', answerKind: 'number', round: 2 })
-  test.each(['3,14', '3.14', '3,14159', '3.1416', '3,144', '3,1400', '3,135'])('key 3,14 to 2 places: %j is right', (typed) => expect(marks(pi, typed), typed).toBe(true))
-  test.each(['3,1', '3', '3,15', '3,145', '3,13', '3,2', '31,4'])('key 3,14 to 2 places: %j is wrong', (typed) => expect(marks(pi, typed), typed).toBe(false))
+  // P206: one either way in the last place is right too (3,13 and 3,15 for 3,14); two away is wrong.
+  test.each(['3,14', '3.14', '3,14159', '3.1416', '3,144', '3,1400', '3,135', '3,15', '3,145', '3,13'])('key 3,14 to 2 places: %j is right', (typed) => expect(marks(pi, typed), typed).toBe(true))
+  test.each(['3,1', '3', '3,16', '3,12', '3,2', '31,4'])('key 3,14 to 2 places: %j is wrong', (typed) => expect(marks(pi, typed), typed).toBe(false))
 
   test('a key with more places is rounded', () => {
     const k = q({ answer: '3.14159', answerKind: 'number', round: 2 })
-    for (const typed of ['3,14', '3.142', '3.14159']) expect(marks(k, typed), typed).toBe(true)
-    for (const typed of ['3,15', '3,1', '3,13']) expect(marks(k, typed), typed).toBe(false)
+    for (const typed of ['3,14', '3.142', '3.14159', '3,15', '3,13']) expect(marks(k, typed), typed).toBe(true)
+    for (const typed of ['3,1', '3,16', '3,12']) expect(marks(k, typed), typed).toBe(false)
   })
 
   test('without the field today\'s rule stays: exact', () => {
@@ -205,19 +206,21 @@ describe('rounding: "correct to 2 decimal places"', () => {
 
   test('0 places, 1 place, a negative number and a half', () => {
     const whole = q({ answer: '4', answerKind: 'number', round: 0 })
-    for (const typed of ['4', '3,6', '4,4']) expect(marks(whole, typed), typed).toBe(true)
-    for (const typed of ['4,5', '3,4', '5']) expect(marks(whole, typed), typed).toBe(false)
+    for (const typed of ['4', '3,6', '4,4', '4,5', '3,4', '5']) expect(marks(whole, typed), typed).toBe(true)
+    for (const typed of ['5,5', '2,4', '6']) expect(marks(whole, typed), typed).toBe(false)
     const neg = q({ answer: '-2,35', answerKind: 'number', round: 1 })
     expect(marks(neg, '-2,4')).toBe(true)
     expect(marks(neg, '-2,35')).toBe(true)
-    expect(marks(neg, '-2,3')).toBe(false)
+    expect(marks(neg, '-2,3')).toBe(true)
+    expect(marks(neg, '-2,2')).toBe(false)
     expect(marks(q({ answer: '1.01', answerKind: 'number', round: 2 }), '1.005')).toBe(true)
   })
 
   test('a decimal question of an old kind takes the field too', () => {
     const d = q({ answer: '3,14', answerKind: 'decimal', round: 2 })
     expect(right(d, '3,14159')).toBe(true)
-    expect(right(d, '3,15')).toBe(false)
+    expect(right(d, '3,15')).toBe(true)
+    expect(right(d, '3,16')).toBe(false)
     expect(right(q({ answer: '3,14', answerKind: 'decimal' }), '3,14159')).toBe(false)
   })
 

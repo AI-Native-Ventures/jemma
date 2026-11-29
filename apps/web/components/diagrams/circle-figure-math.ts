@@ -1,6 +1,6 @@
 import { angleAt, figureGeometry, type FigurePoint } from '@jemma/profiling/logic'
 import type { CircleFigureSpec } from '@jemma/profiling/schemas'
-import { boxOf, hitsAny, type Box as Rect } from './label-clear'
+import { boxHitsSegment, boxOf, hitsAny, type Box as Rect } from './label-clear'
 import { labelWidth } from './math-label'
 
 /**
@@ -81,7 +81,7 @@ const CENTRE_SPOTS: Px[] = [
 ]
 
 /** The box a text takes up, drawn at 13 px with its middle line at `at.y` (the text itself sits 4 px below it). */
-const labelBox = (text: string, at: Px, anchor: Anchor): Rect => boxOf(at.x, at.y + 4, anchor, labelWidth(text, 13) + 4, 11, 5)
+export const labelBox = (text: string, at: Px, anchor: Anchor): Rect => boxOf(at.x, at.y + 4, anchor, labelWidth(text, 13) + 4, 11, 5)
 const nameBox = (at: Px): Rect => boxOf(at.x, at.y + 5, 'middle', 13, 12, 5)
 const spotBox = (p: Px, half: number): Rect => ({ l: p.x - half, r: p.x + half, t: p.y - half, b: p.y + half })
 
@@ -132,14 +132,13 @@ export function layoutCircleFigure(spec: CircleFigureSpec, box: Box): CircleFigu
     // A line through the centre (a diameter) has its middle at the centre, where the dot and its name are: its label sits a quarter of the way along instead.
     const fractions = runsThrough(a, b, centre) ? [0.25, 0.75, 0.12, 0.88] : [0.5, 0.3, 0.7, 0.18, 0.82]
     const text = l.label?.trim() ?? ''
-    // The side away from the centre first, at each place along the line; then the other side if nothing on the first is clear.
-    const placesAt = (side: number) =>
-      fractions.map((f): Labelled => {
-        const spot = mix(a, b, f)
-        const n = sideOf(spot, normal)
-        return { text, ...beside(spot, { x: n.x * side, y: n.y * side }, LABEL_GAP) }
-      })
-    const spots = [...placesAt(1), ...placesAt(-1)]
+    // P206: at each place along the line, the side away from the centre first, then the other side, before the next place along (a label that is only clear
+    // on the other side of a line stays near the middle instead of sliding along to where other lines meet).
+    const spots = fractions.flatMap((f): Labelled[] => {
+      const spot = mix(a, b, f)
+      const n = sideOf(spot, normal)
+      return [1, -1].map((side) => ({ text, ...beside(spot, { x: n.x * side, y: n.y * side }, LABEL_GAP) }))
+    })
     lineLabels[i] = { text, spots }
     const n = l.ticks ?? 0
     const ticks = Array.from({ length: n }, (_, k): [Px, Px] => {
@@ -208,16 +207,41 @@ export function layoutCircleFigure(spec: CircleFigureSpec, box: Box): CircleFigu
     ...angles.flatMap((a) => [spotBox(a.mark, 9), ...(a.label ? [labelBox(a.label.text, a.label.at, a.label.anchor)] : [])]),
     ...(spec.centre !== undefined ? [spotBox(centre, 4)] : []),
   ]
-  const settle = (spots: Labelled[]): Labelled => {
-    const fine = spots.find((s) => !hitsAny(labelBox(s.text, s.at, s.anchor), taken2)) ?? spots[0]!
-    taken2.push(labelBox(fine.text, fine.at, fine.anchor))
+  // P206: and clear of every other line and tangent. Every segment of the figure, the lines first, then the tangents.
+  const segments: [Px, Px][] = [...lines.map((l): [Px, Px] => [l.from, l.to]), ...tangents.map((t): [Px, Px] => [t.a, t.b])]
+  const SEGMENT_MARGIN = 2
+  const distanceTo = (p: Px, [a, b]: [Px, Px]) => {
+    const d = sub(b, a)
+    const l2 = d.x * d.x + d.y * d.y
+    const k = l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / l2))
+    return len(sub(p, add(a, d, k)))
+  }
+  const settle = (spots: Labelled[], own: number): Labelled => {
+    const others = segments.filter((_, k) => k !== own)
+    const boxes = spots.map((s) => labelBox(s.text, s.at, s.anchor))
+    const clearOfLines = (box: Rect) => !others.some(([a, b]) => boxHitsSegment(box, a, b, SEGMENT_MARGIN))
+    // How much nearer its own segment the middle of the label is than the nearest other segment (negative: another line is nearer).
+    const score = (box: Rect) => {
+      const middle = { x: (box.l + box.r) / 2, y: (box.t + box.b) / 2 }
+      return Math.min(...others.map((o) => distanceTo(middle, o)), Infinity) - distanceTo(middle, segments[own]!)
+    }
+    const isClear = (box: Rect) => !hitsAny(box, taken2) && clearOfLines(box)
+    // The first spot that is clear and reads as the label of its own line; else the first that is clear; else the one nearest its own segment compared with the nearest other.
+    let pick = boxes.findIndex((box) => isClear(box) && score(box) > 0)
+    if (pick < 0) pick = boxes.findIndex(isClear)
+    if (pick < 0) {
+      const scores = boxes.map(score)
+      pick = scores.indexOf(Math.max(...scores))
+    }
+    const fine = spots[pick]!
+    taken2.push(boxes[pick]!)
     return fine
   }
   lines.forEach((line, i) => {
-    if (line.label) line.label = settle(lineLabels[i]!.spots)
+    if (line.label) line.label = settle(lineLabels[i]!.spots, i)
   })
   tangents.forEach((t, i) => {
-    if (t.label) t.label = settle(tangentLabels[i]!.spots)
+    if (t.label) t.label = settle(tangentLabels[i]!.spots, lines.length + i)
   })
 
   if (spec.centre !== undefined) {

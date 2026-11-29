@@ -20,6 +20,7 @@ import { isListKind, listKeyProblem } from '../../logic/answers/lists'
 import { isSeniorQuestion, quantityProblem, readCents, stripUnit } from '../../logic/answers/quantity'
 import { degreeEquationOf, degreeGraphOf, graphEquationOf, isMeaningKind, workedLineOf, meaningKeyProblem, radianEquationOf, radianGraphOf, readNumber, sameExpression } from '../../logic/meaning'
 import { seniorCircleShapeProblem } from '../../logic/circle-figure'
+import { triangleLetterProblem } from '../../logic/triangle-sides'
 import { labelsRefused, leaveOutLabels, type LabelCheck } from '../../logic/no-labels'
 import { pictureKeyProblem, pictureProblem, questionPictureProblem } from '../../logic/picture'
 import { cleanSteps } from '../../logic/steps'
@@ -38,7 +39,7 @@ const MIN_PER_LEVEL = MIN_QUESTIONS_PER_LEVEL
  */
 export function questionPictureOf(q: Question): string | null {
   if (!q.diagram) return null
-  return isSeniorQuestion(q) ? (pictureProblem(q.diagram) ?? seniorCircleShapeProblem(q.diagram)) : questionPictureProblem(q.diagram)
+  return isSeniorQuestion(q) ? (pictureProblem(q.diagram) ?? seniorCircleShapeProblem(q.diagram) ?? triangleLetterProblem(q.diagram)) : questionPictureProblem(q.diagram)
 }
 
 /**
@@ -48,10 +49,10 @@ export function questionPictureOf(q: Question): string | null {
 export function seniorLessonPictureProblem(lesson: { diagram?: { steps: { diagram: unknown }[]; contrast?: { diagram: unknown } }; warmup: Question[]; questions: Question[] }): string | null {
   if (!lesson.diagram || ![...lesson.warmup, ...lesson.questions].some(isSeniorQuestion)) return null
   for (const [i, step] of lesson.diagram.steps.entries()) {
-    const problem = seniorCircleShapeProblem(step.diagram)
+    const problem = seniorCircleShapeProblem(step.diagram) ?? triangleLetterProblem(step.diagram)
     if (problem) return `diagram step ${i + 1}: ${problem}`
   }
-  const contrast = seniorCircleShapeProblem(lesson.diagram.contrast?.diagram)
+  const contrast = seniorCircleShapeProblem(lesson.diagram.contrast?.diagram) ?? triangleLetterProblem(lesson.diagram.contrast?.diagram)
   return contrast ? `diagram contrast: ${contrast}` : null
 }
 
