@@ -90,10 +90,12 @@ const PRIMARY_SHA = '8d041cfb7de9ba42fd1919b91033c913475831bbd0dbe07e02d7d23efb8
  * P198 (26 Nov 2026) moved both, on purpose: a trig grid, a picture of trig graphs and graphs to match may be marked in π, and every solution may be typed in
  * radians (`radians`). Before P198 they were 696df7a3b7594b2fba6ade6ea06fe925455f7776fbe8cba4ac91d788edbc5ec5 (senior) and
  * 284a903962231b5326efa1102967f5bc94adb3ce7eef134cdd32b3b5bcb6c9cd (wide).
+ * P205 (29 Nov 2026) moved both, on purpose: a senior picture may be a circle figure (named points, chords, tangents and angles). Before P205 they were
+ * 7632e225155b76f5ed2749413a1cf487e97e51b2a6984bb81845462127d7ea3e (senior) and 4d71de0ff589afa1f58cce1956eb7350c4b32d34c1433aad3350ce62a2790ddf (wide).
  * Every packet that changes the senior schema moves these two: recompute them after a merge.
  */
-const SENIOR_SHA = '7632e225155b76f5ed2749413a1cf487e97e51b2a6984bb81845462127d7ea3e'
-const WIDE_SHA = '4d71de0ff589afa1f58cce1956eb7350c4b32d34c1433aad3350ce62a2790ddf'
+const SENIOR_SHA = '4a6c190b1049021c7ba46dc0da1cd4c473df728fbbed6ea09ab6778c56f3b7a8'
+const WIDE_SHA = 'b87f3fd80be2d04350bd7d2e87b1f2fbae5146b3fd9644a3648032368209ec6f'
 
 type Level = 1 | 2 | 3
 const question = (difficulty: Level, i: number, over: Partial<Question> = {}): Question => ({

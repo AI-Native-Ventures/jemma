@@ -1,0 +1,263 @@
+[
+  {
+    "lesson": "705424d1-a669-4cd8-b1dd-d443b869f620",
+    "path": "blocks.9.spec",
+    "use": "plain",
+    "labels": ["radius = 7 cm"],
+    "after": null
+  },
+  {
+    "lesson": "a9948790-9703-460a-976a-ce26be1d0bce",
+    "path": "blocks.8.spec",
+    "use": "plain",
+    "labels": ["r = 7 cm"],
+    "after": null
+  },
+  {
+    "lesson": "a9948790-9703-460a-976a-ce26be1d0bce",
+    "path": "blocks.9.diagram",
+    "use": "plain",
+    "labels": ["r = 7 cm", "slant height = 10 cm"],
+    "after": null
+  },
+  {
+    "lesson": "c1607a2c-7e5d-41ed-9cdd-beaa9c8aa450",
+    "path": "blocks.1.spec",
+    "use": "perpendicular bisector of a chord",
+    "labels": ["Centre O", "Chord AB", "M is the midpoint of AB", "Line l is perpendicular to AB at M"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 210 }, { "name": "B", "at": 330 }, { "name": "M", "mid": ["A", "B"] }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "O", "to": "M", "label": "l" }],
+      "angles": [{ "at": "M", "from": "O", "to": "B", "right": true }]
+    }
+  },
+  {
+    "lesson": "c1607a2c-7e5d-41ed-9cdd-beaa9c8aa450",
+    "path": "blocks.8.spec",
+    "use": "a line through the midpoint that is not perpendicular",
+    "labels": ["Centre O", "Chord AB", "M is the midpoint of AB", "Line l is perpendicular to AB at M", "Line k passes through M but is not perpendicular to AB"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 210 }, { "name": "B", "at": 330 }, { "name": "M", "mid": ["A", "B"] }, { "name": "K", "at": 20 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "O", "to": "M", "label": "l" }, { "from": "M", "to": "K", "label": "k" }],
+      "angles": [{ "at": "M", "from": "O", "to": "B", "right": true }]
+    }
+  },
+  {
+    "lesson": "7c6060de-724b-4910-bba9-aad2f8e2cd53",
+    "path": "blocks.3.spec",
+    "use": "plain",
+    "labels": ["radius r"],
+    "after": null
+  },
+  {
+    "lesson": "ed4f3699-06e3-4b9b-aa5d-1914c021107a",
+    "path": "blocks.2.spec",
+    "use": "plain",
+    "labels": ["centre", "radius", "arc", "circumference"],
+    "after": null
+  },
+  {
+    "lesson": "e7af428b-27ae-479f-97b9-c187a9048c95",
+    "path": "blocks.2.spec",
+    "use": "centre, radius and diameter",
+    "labels": ["centre O", "radius OA", "diameter BC", "circumference"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 70 }, { "name": "B", "at": 200 }, { "name": "C", "at": 20 }],
+      "lines": [{ "from": "O", "to": "A", "label": "radius" }, { "from": "B", "to": "C", "label": "diameter" }]
+    }
+  },
+  {
+    "lesson": "e7af428b-27ae-479f-97b9-c187a9048c95",
+    "path": "blocks.4.spec",
+    "use": "a chord",
+    "labels": ["chord PQ", "minor arc PQ", "segment cut off by chord PQ"],
+    "after": {
+      "kind": "circle_figure",
+      "points": [{ "name": "P", "at": 210 }, { "name": "Q", "at": 330 }],
+      "lines": [{ "from": "P", "to": "Q", "label": "chord" }]
+    }
+  },
+  {
+    "lesson": "e7af428b-27ae-479f-97b9-c187a9048c95",
+    "path": "blocks.6.spec",
+    "use": "tangent and radius",
+    "labels": ["centre O", "radius OT", "tangent ST", "point of contact T"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "T", "at": 0 }, { "name": "S", "out": { "at": 48.19, "far": 1.5 } }],
+      "lines": [{ "from": "O", "to": "T", "label": "radius" }],
+      "tangents": [{ "at": "T", "label": "tangent" }],
+      "angles": [{ "at": "T", "from": "O", "to": "S", "right": true }]
+    }
+  },
+  {
+    "lesson": "1aec04ea-8ec9-4e3e-bcd9-8a1ac90d69de",
+    "path": "blocks.1.spec",
+    "use": "perpendicular from the centre to a chord",
+    "labels": ["O is the centre", "AB is a chord", "OM is perpendicular to AB at M", "M lies on AB"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 210 }, { "name": "B", "at": 330 }, { "name": "M", "mid": ["A", "B"] }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "O", "to": "M" }],
+      "angles": [{ "at": "M", "from": "O", "to": "B", "right": true }]
+    }
+  },
+  {
+    "lesson": "1aec04ea-8ec9-4e3e-bcd9-8a1ac90d69de",
+    "path": "blocks.12.diagram",
+    "use": "two chords from one point, each with a perpendicular from the centre (drawn to scale: radius 13, OT 5, PQ 24, PR 10, OS 12)",
+    "labels": ["O is the centre", "OT is perpendicular to PQ", "OS is perpendicular to PR", "OT = 5, PQ = 24", "PR = 10, OS = ?"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [
+        { "name": "P", "at": 90 },
+        { "name": "Q", "at": 315.24 },
+        { "name": "R", "at": 135.24 },
+        { "name": "T", "mid": ["P", "Q"] },
+        { "name": "S", "mid": ["P", "R"] }
+      ],
+      "lines": [
+        { "from": "P", "to": "Q", "label": "24" },
+        { "from": "P", "to": "R", "label": "10" },
+        { "from": "O", "to": "T", "label": "5" },
+        { "from": "O", "to": "S", "label": "?" }
+      ],
+      "angles": [
+        { "at": "T", "from": "O", "to": "Q", "right": true },
+        { "at": "S", "from": "O", "to": "R", "right": true }
+      ]
+    }
+  },
+  {
+    "lesson": "32b9e367-4309-4f9b-8101-9277199cdd4c",
+    "path": "blocks.2.spec",
+    "use": "angle at the centre and at the circumference",
+    "labels": ["O is the centre", "A and B are on the circle", "arc AB", "P is on the circle", "angle AOB at the centre", "angle APB at the circumference"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 210 }, { "name": "B", "at": 330 }, { "name": "P", "at": 90 }],
+      "lines": [{ "from": "O", "to": "A" }, { "from": "O", "to": "B" }, { "from": "P", "to": "A" }, { "from": "P", "to": "B" }],
+      "angles": [{ "at": "O", "from": "A", "to": "B", "label": "2x" }, { "at": "P", "from": "A", "to": "B", "label": "x" }]
+    }
+  },
+  {
+    "lesson": "32b9e367-4309-4f9b-8101-9277199cdd4c",
+    "path": "blocks.6.spec",
+    "use": "angle in a semicircle",
+    "labels": ["A and B are ends of a diameter", "O is the centre", "C is on the circle", "angle ACB at the circumference"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 180 }, { "name": "B", "at": 0 }, { "name": "C", "at": 70 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "A", "to": "C" }, { "from": "C", "to": "B" }],
+      "angles": [{ "at": "C", "from": "A", "to": "B", "right": true }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.2.spec",
+    "use": "perpendicular from the centre bisects the chord (AP = PB)",
+    "labels": ["O is the centre", "AB is a chord", "OP is perpendicular to AB", "AP = PB"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 210 }, { "name": "B", "at": 330 }, { "name": "P", "mid": ["A", "B"] }],
+      "lines": [{ "from": "A", "to": "P", "ticks": 1 }, { "from": "P", "to": "B", "ticks": 1 }, { "from": "O", "to": "P" }],
+      "angles": [{ "at": "P", "from": "O", "to": "B", "right": true }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.3.diagram",
+    "use": "angle at the centre 120 degrees and the angle at C",
+    "labels": ["O is the centre", "A and B on circumference", "angle AOB = 120°", "C on circumference"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "A", "at": 210 }, { "name": "B", "at": 330 }, { "name": "C", "at": 90 }],
+      "lines": [{ "from": "O", "to": "A" }, { "from": "O", "to": "B" }, { "from": "C", "to": "A" }, { "from": "C", "to": "B" }],
+      "angles": [{ "at": "O", "from": "A", "to": "B", "label": "120°" }, { "at": "C", "from": "A", "to": "B", "label": "x" }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.4.diagram",
+    "use": "cyclic quadrilateral, angle A 95 degrees, angle C = x (drawn to scale)",
+    "labels": ["A, B, C, D on the circle", "ABCD is a cyclic quadrilateral", "angle A = 95°", "angle C = x"],
+    "after": {
+      "kind": "circle_figure",
+      "points": [{ "name": "A", "at": 90 }, { "name": "B", "at": 160 }, { "name": "C", "at": 260 }, { "name": "D", "at": 350 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "B", "to": "C" }, { "from": "C", "to": "D" }, { "from": "D", "to": "A" }],
+      "angles": [{ "at": "A", "from": "D", "to": "B", "label": "95°" }, { "at": "C", "from": "B", "to": "D", "label": "x" }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.5.diagram",
+    "use": "tangent and chord, angle in the alternate segment (drawn to scale: 35 and 35)",
+    "labels": ["Tangent at B", "Chord AB", "angle between tangent and chord = 35°", "angle in alternate segment = x"],
+    "after": {
+      "kind": "circle_figure",
+      "points": [{ "name": "B", "at": 270 }, { "name": "A", "at": 340 }, { "name": "C", "at": 120 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "C", "to": "A" }, { "from": "C", "to": "B" }],
+      "tangents": [{ "at": "B", "ends": ["T", "S"] }],
+      "angles": [{ "at": "B", "from": "T", "to": "A", "label": "35°" }, { "at": "C", "from": "A", "to": "B", "label": "x" }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.12.diagram",
+    "use": "cyclic quadrilateral, angle A = 3x and angle C = x + 20 (drawn to scale: 120 and 60)",
+    "labels": ["A, B, C, D on the circle", "angle A = 3x°", "angle C = (x + 20)°"],
+    "after": {
+      "kind": "circle_figure",
+      "points": [{ "name": "A", "at": 90 }, { "name": "B", "at": 140 }, { "name": "C", "at": 260 }, { "name": "D", "at": 20 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "B", "to": "C" }, { "from": "C", "to": "D" }, { "from": "D", "to": "A" }],
+      "angles": [{ "at": "A", "from": "D", "to": "B", "label": "3x°" }, { "at": "C", "from": "B", "to": "D", "label": "(x+20)°" }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.15.diagram",
+    "use": "tangent and chord, (2x + 10) and (3x - 5) (drawn to scale: 40 and 40)",
+    "labels": ["Tangent at B", "Chord AB", "angle between tangent and chord = (2x + 10)°", "angle in alternate segment = (3x - 5)°"],
+    "after": {
+      "kind": "circle_figure",
+      "points": [{ "name": "B", "at": 270 }, { "name": "A", "at": 350 }, { "name": "C", "at": 120 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "C", "to": "A" }, { "from": "C", "to": "B" }],
+      "tangents": [{ "at": "B", "ends": ["T", "S"] }],
+      "angles": [{ "at": "B", "from": "T", "to": "A", "label": "(2x+10)°" }, { "at": "C", "from": "A", "to": "B", "label": "(3x-5)°" }]
+    }
+  },
+  {
+    "lesson": "7ba2edca-d6af-4095-bb54-aec21249adfd",
+    "path": "blocks.19.diagram",
+    "use": "tangent, chord and the angle at the centre (drawn to scale: 35 and 70)",
+    "labels": ["O is the centre", "Tangent at B", "Chord AB", "angle between tangent and chord = 35°", "angle AOB = x"],
+    "after": {
+      "kind": "circle_figure",
+      "centre": "O",
+      "points": [{ "name": "B", "at": 270 }, { "name": "A", "at": 340 }],
+      "lines": [{ "from": "A", "to": "B" }, { "from": "O", "to": "A" }, { "from": "O", "to": "B" }],
+      "tangents": [{ "at": "B", "ends": ["T", "S"] }],
+      "angles": [{ "at": "B", "from": "T", "to": "A", "label": "35°" }, { "at": "O", "from": "A", "to": "B", "label": "x" }]
+    }
+  },
+  {
+    "lesson": "481258e5-7315-487a-a9dc-eb76583f1155",
+    "path": "blocks.9.spec",
+    "use": "plain",
+    "labels": ["r = 10 cm"],
+    "after": null
+  }
+]

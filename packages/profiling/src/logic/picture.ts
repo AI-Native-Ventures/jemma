@@ -1,4 +1,5 @@
 import type { SeniorDiagramSpec } from '../schemas/diagram'
+import { circleFigureProblem } from './circle-figure'
 import { angleKind, balanceSolution, cornerAngle, daysIn, factorTreeOf, flowOutput, isSymmetryLine, labelDegrees, MONEY_VALUES, percentPart, tilesOf } from './question-pictures'
 import { triangleSidesProblem } from './triangle-sides'
 
@@ -739,6 +740,9 @@ export function pictureProblem(spec: SeniorDiagramSpec): string | null {
     // P196
     case 'circle_angles':
       return whole(spec.centre, 40, 160) && spec.centre % 2 === 0 ? null : 'the angle at the centre is an even whole number of degrees from 40 to 160'
+    // P205
+    case 'circle_figure':
+      return finite ?? circleFigureProblem(spec)
     case 'cast':
       return whole(spec.degrees, 1, 359) && (spec.label === undefined || spec.label.trim().length <= 3) ? null : 'the angle of a CAST picture is a whole number of degrees from 1 to 359, with a short label'
     case 'elevation':
