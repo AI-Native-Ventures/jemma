@@ -9,7 +9,7 @@ import type { TriangleSpec } from '../schemas/diagram'
  * what it can check, never on a guess), and `repairTriangleSides` moves the labels of a stored picture from the opposite-corner order to this one.
  */
 
-type Sides = Pick<TriangleSpec, 'angles' | 'sides' | 'rightAngleAt'>
+type Sides = Pick<TriangleSpec, 'angles' | 'sides' | 'rightAngleAt'> & { vertices?: string[] }
 
 /** The three angles add up to 180 within this many degrees (the same half a degree the picture gate and the drawing use). */
 const ANGLE_SUM_TOLERANCE = 0.5
