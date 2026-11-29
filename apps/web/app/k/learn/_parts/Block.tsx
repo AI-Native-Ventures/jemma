@@ -140,8 +140,10 @@ function WorkedBlock({ block, view, voice, typeset }: { block: Extract<BlockForC
       {view.diagramFirst ? null : picture}
       <ol aria-label="Steps" aria-live="polite" className="m-0 flex list-none flex-col gap-3 p-0">
         {block.steps.slice(0, shown).map((s, i) => (
-          <li key={i} className="flex flex-col gap-1 border-l-[3px] border-gold pl-3">
-            <LessonText text={s.line} typeset="all" size={24} className="font-semibold" />
+          <li key={i} className="flex min-w-0 flex-col gap-1 border-l-[3px] border-gold pl-3">
+            <div className="max-w-full overflow-x-auto">
+              <LessonText text={s.line} typeset="all" size={24} className="font-semibold" />
+            </div>
             <LessonText text={s.reason} typeset={typeset} size={19} className="text-[16px] text-body" />
           </li>
         ))}
@@ -151,9 +153,11 @@ function WorkedBlock({ block, view, voice, typeset }: { block: Extract<BlockForC
           {shown === 0 ? 'Show the first step' : `Show step ${shown + 1} of ${total}`}
         </button>
       ) : (
-        <div data-answer="true" className="flex flex-col gap-1 rounded-14 bg-soft-2 p-3">
+        <div data-answer="true" className="flex min-w-0 flex-col gap-1 rounded-14 bg-soft-2 p-3">
           <p className="m-0 text-[15px] font-semibold text-body">Answer</p>
-          <LessonText text={block.answer} typeset="all" size={24} className="font-semibold" />
+          <div className="max-w-full overflow-x-auto">
+            <LessonText text={block.answer} typeset="all" size={24} className="font-semibold" />
+          </div>
         </div>
       )}
     </>
@@ -167,13 +171,17 @@ function MistakeBlock({ block, view, typeset }: { block: Extract<BlockForChild, 
     <>
       {view.diagramFirst ? picture : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1 rounded-18 border border-red bg-card p-3.5">
+        <div className="flex min-w-0 flex-col gap-1 rounded-18 border border-red bg-card p-3.5">
           <p className="m-0 text-[15px] font-semibold text-red-text">Not this way</p>
-          <LessonText text={block.wrong} typeset="all" size={22} className="font-semibold" />
+          <div className="max-w-full overflow-x-auto">
+            <LessonText text={block.wrong} typeset="all" size={22} className="font-semibold" />
+          </div>
         </div>
-        <div className="flex flex-col gap-1 rounded-18 border border-green bg-green-tint p-3.5">
+        <div className="flex min-w-0 flex-col gap-1 rounded-18 border border-green bg-green-tint p-3.5">
           <p className="m-0 text-[15px] font-semibold text-body">This way</p>
-          <LessonText text={block.right} typeset="all" size={22} className="font-semibold" />
+          <div className="max-w-full overflow-x-auto">
+            <LessonText text={block.right} typeset="all" size={22} className="font-semibold" />
+          </div>
         </div>
       </div>
       {view.diagramFirst ? null : picture}
