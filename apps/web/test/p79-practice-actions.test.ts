@@ -47,11 +47,13 @@ vi.mock('@/lib/supabase/admin', () => ({
         update: (p: Record<string, unknown>) => ((patch = p), chain),
         eq: (key: string, value: unknown) => (filters.push(`${key}=${String(value)}`), chain),
         gte: (key: string) => (filters.push(`${key}>=`), chain),
+        not: () => chain,
+        in: () => chain,
         order: () => chain,
         limit: () => chain,
         then: (resolve: (v: unknown) => unknown) => {
           if (patch) state.updates.push({ patch, filters })
-          return Promise.resolve({ data: patch ? null : state.events, error: null }).then(resolve)
+          return Promise.resolve({ data: patch ? null : table === 'events' ? state.events : [], error: null }).then(resolve)
         },
       }
       return chain

@@ -4,7 +4,7 @@ import { resolveChoice, type PracticeChoice } from '@jemma/profiling/logic'
 import { loadChoiceRules } from '@jemma/profiling/orchestrator'
 import { revalidatePath } from 'next/cache'
 import { retryEvent, sendEvent } from '@/lib/agent'
-import { loadLearnerSessions, myChild, newestPracticeEvent, tonightFrom } from '@/lib/data/p27'
+import { lessonHasQuestions, loadLearnerSessions, myChild, newestPracticeEvent, tonightFrom } from '@/lib/data/p27'
 import { allowanceFor } from '@/lib/allowance'
 import { payfastEnv } from '@/lib/payfast'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
@@ -25,18 +25,24 @@ const reasonOf = (e: unknown) => (e instanceof Error ? e.message : String(e))
  * because the screens follow only the newest event and the plan takes the latest session, so two practices written at once would be told and picked
  * wrongly. Tonight's lesson is never a gate (P155): a learner who chose what to practise gets a new session for it next to tonight's lesson, which is
  * not touched (the plan and the planner make it a session of its own). Only a practice asked for with no choice still counts a lesson that is due
- * tonight as the practice, as it always did. Never throws to the screen.
+ * tonight as the practice, as it always did. P207: a chosen topic that already has a practice planned for today, not started, whose lesson is written,
+ * sends no event: that practice is the one (the home shows it), so one topic is never written twice in a day. Never throws to the screen.
  */
 export async function startPractice(choice?: PracticeChoice): Promise<ActionResult> {
   try {
     const { supabase, child } = await myChild()
     const newest = await newestPracticeEvent(child.id)
     if (await inTheWay(supabase, child.id, newest, choice !== undefined)) return done()
-    const spent = await allowanceSpent(child.id)
-    if (spent) return fail(spent)
-    if (!choice) return await ask(child.id, {})
+    if (!choice) {
+      const spent = await allowanceSpent(child.id)
+      if (spent) return fail(spent)
+      return await ask(child.id, {})
+    }
     const chosen = resolveChoice(choice, await loadChoiceRules(createSupabaseAdmin(), child.id))
     if (!chosen) return fail(NOT_YOURS)
+    if (await hasUnstartedPractice(child.id, chosen)) return done()
+    const spent = await allowanceSpent(child.id)
+    if (spent) return fail(spent)
     return await ask(child.id, { topicName: chosen.topicName, ...(chosen.topicId ? { topicId: chosen.topicId } : {}) })
   } catch (e) {
     console.error(`practice not started: ${reasonOf(e)}`)
@@ -83,6 +89,32 @@ async function inTheWay(supabase: Awaited<ReturnType<typeof myChild>>['supabase'
   if (chosen) return false
   const sessions = await loadLearnerSessions(supabase, childId)
   return (await tonightFrom(supabase, sessions, newest, new Date().toISOString().slice(0, 10))) !== null
+}
+
+/**
+ * P207: true when this learner already has a practice of the chosen topic that is planned for today (the day the home uses), not started, and
+ * whose lesson already has questions. A lesson with no questions (being written, or the write failed) does not count, nor does a session that is
+ * in progress or done. A read that fails counts as no: the practice is asked for as before.
+ */
+async function hasUnstartedPractice(childId: string, chosen: { topicName: string; topicId?: string | null }): Promise<boolean> {
+  try {
+    const admin = createSupabaseAdmin()
+    const base = admin
+      .from('sessions')
+      .select('lesson_id')
+      .eq('child_id', childId)
+      .eq('status', 'planned')
+      .eq('planned_for', new Date().toISOString().slice(0, 10))
+      .not('lesson_id', 'is', null)
+    const { data: sessions } = await (chosen.topicId ? base.eq('topic_id', chosen.topicId) : base.eq('topic_name', chosen.topicName))
+    const ids = (sessions ?? []).map((s) => s.lesson_id).filter((id): id is string => !!id)
+    if (ids.length === 0) return false
+    const { data: lessons } = await admin.from('lessons').select('content').in('id', ids)
+    return (lessons ?? []).some((l) => lessonHasQuestions(l.content))
+  } catch (e) {
+    console.error(`unstarted practice not read for ${childId}: ${reasonOf(e)}`)
+    return false
+  }
 }
 
 /**
