@@ -141,6 +141,38 @@ export function triangleSidesProblem(s: Sides): string | null {
   return inspect(s).problem
 }
 
+/** A side label that is one lower-case letter, alone or followed by "=" and a value: `a`, `b = 9 cm`. */
+const SIDE_LETTER = /^\s*([a-z])\s*(?:=\s*\S.*)?$/
+
+/**
+ * P206: the save rule for side letters. A side is named after the corner it faces (side a is opposite corner A), but `sides[i]` runs from corner i to corner i + 1,
+ * so side a is `sides[1]` for corners A, B, C. A letter on a side that has that corner as one of its own two ends is on the wrong side. 35 stored triangles were written the
+ * other way round. Only a letter that names a corner is looked at (a number, `x`, `?`, `h` are never refused), and only when the three corners are single capital letters.
+ *
+ * Used by the save path only (`questionPictureOf`, `seniorLessonPictureProblem`), never by `pictureProblem`: a stored picture keeps drawing until its data is fixed.
+ */
+export function triangleLetterProblem(spec: unknown): string | null {
+  if (!spec || typeof spec !== 'object') return null
+  const s = spec as { kind?: unknown; vertices?: unknown; sides?: unknown }
+  if (s.kind !== 'triangle' || !Array.isArray(s.vertices) || s.vertices.length !== 3 || !Array.isArray(s.sides) || s.sides.length !== 3) return null
+  const corners = s.vertices as unknown[]
+  if (!corners.every((v): v is string => typeof v === 'string' && /^[A-Z]$/.test(v)) || new Set(corners).size !== 3) return null
+  for (let i = 0; i < 3; i++) {
+    const label = s.sides[i]
+    const letter = typeof label === 'string' ? SIDE_LETTER.exec(label)?.[1] : undefined
+    if (!letter) continue
+    // The corner this letter names, when it is one of the two ends of this side.
+    const named = [i, (i + 1) % 3].find((c) => corners[c]!.toLowerCase() === letter)
+    if (named === undefined) continue
+    const place = (named + 1) % 3
+    return (
+      `side ${letter} is opposite corner ${corners[named]}, so it goes in sides[${place}] (from ${corners[place]} to ${corners[(place + 1) % 3]}): ` +
+      `sides[0] runs from corner 0 to corner 1, sides[1] from corner 1 to corner 2, sides[2] from corner 2 to corner 0`
+    )
+  }
+  return null
+}
+
 export type RepairVerdict =
   /** The labels were on the wrong sides in the opposite-corner order, and now are not. */
   | 'fixed'

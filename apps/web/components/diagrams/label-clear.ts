@@ -16,5 +16,31 @@ export const hits = (a: Box, b: Box): boolean => a.l < b.r && a.r > b.l && a.t <
 /** Is `box` inside `frame`? */
 export const within = (box: Box, frame: Box): boolean => box.l >= frame.l && box.r <= frame.r && box.t >= frame.t && box.b <= frame.b
 
+/**
+ * P206: does the segment from `a` to `b` run through `box` grown by `margin` on every side (a segment that ends inside it does; one that only touches its grown edge does not)?
+ * Liang-Barsky: the part of the segment inside the grown box, if any.
+ */
+export function boxHitsSegment(box: Box, a: { x: number; y: number }, b: { x: number; y: number }, margin: number): boolean {
+  const l = box.l - margin
+  const r = box.r + margin
+  const t = box.t - margin
+  const bo = box.b + margin
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  let t0 = 0
+  let t1 = 1
+  for (const [p, q] of [[-dx, a.x - l], [dx, r - a.x], [-dy, a.y - t], [dy, bo - a.y]] as const) {
+    if (p === 0) {
+      if (q <= 0) return false
+    } else {
+      const k = q / p
+      if (p < 0) t0 = Math.max(t0, k)
+      else t1 = Math.min(t1, k)
+      if (t0 >= t1) return false
+    }
+  }
+  return true
+}
+
 /** Does `box` cover ground of any of `others`? */
 export const hitsAny = (box: Box, others: Box[]): boolean => others.some((o) => hits(box, o))
