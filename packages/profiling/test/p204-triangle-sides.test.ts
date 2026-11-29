@@ -78,7 +78,6 @@ describe('the gate: three plain lengths of a right triangle', () => {
     ['plain numbers', triangle({ rightAngleAt: 1, sides: ['3', '4', '5'] })],
     ['a rounded hypotenuse, within 1 percent', triangle({ rightAngleAt: 1, sides: ['4', '4', '5,7'] })],
     ['units that differ are not compared', triangle({ rightAngleAt: 1, sides: ['3 cm', '4 m', '9 cm'] })],
-    ['an unknown among them is not checked', fixture('3 x 5, right angle at C (cannot check)')],
     ['a question mark among them is not checked', fixture('5 ? 13, right angle at A (cannot check)')],
     ['words that are not lengths are not checked', fixture('slant height words (cannot check)')],
     ['lengths and no right angle are not checked as a right triangle', triangle({ sides: ['6', '8', '11'] })],
@@ -199,7 +198,6 @@ describe('the repair: moves labels from the opposite-corner order to the rendere
   })
 
   test.each([
-    ['an unknown among the lengths', '3 x 5, right angle at C (cannot check)'],
     ['a question mark among the lengths', '5 ? 13, right angle at A (cannot check)'],
     ['words that are not the hypotenuse', 'slant height words (cannot check)'],
   ])('%s: no evidence, left alone and marked unsure', (_name, note) => {
@@ -307,8 +305,8 @@ describe('the repair over the cut of stored triangles', () => {
     const verdicts = FIXTURES.map((f) => repairTriangleSides(f.spec).verdict)
     expect(verdicts.filter((v) => v === 'fixed')).toHaveLength(8)
     expect(verdicts.filter((v) => v === 'fine')).toHaveLength(4)
-    expect(verdicts.filter((v) => v === 'unsure')).toHaveLength(3)
-    expect(verdicts.filter((v) => v === 'stuck')).toHaveLength(2)
+    expect(verdicts.filter((v) => v === 'unsure')).toHaveLength(2)
+    expect(verdicts.filter((v) => v === 'stuck')).toHaveLength(3)
   })
 })
 
@@ -351,7 +349,7 @@ describe('the repair script: an export in, a report and a file of SQL out', () =
 
   test('one UPDATE for each changed lesson, inside begin and commit, the report counts and names every lesson that was not fine', () => {
     const { report, sqlFile, totals } = repairExport(parseExport(text))
-    expect(totals).toMatchObject({ lessons: 4, lessonsChanged: 1, fixed: 1, fine: 2, unsure: 1, stuck: 1 })
+    expect(totals).toMatchObject({ lessons: 4, lessonsChanged: 1, fixed: 1, fine: 2, unsure: 0, stuck: 2 })
     const updates = sqlFile.split('\n').filter((l) => l.startsWith('update '))
     expect(updates).toHaveLength(1)
     expect(updates[0]).toContain("where id = 'id-wrong';")

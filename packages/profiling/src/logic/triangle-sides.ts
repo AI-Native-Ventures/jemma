@@ -72,6 +72,24 @@ const angleProblem =
   'a longer side must face a bigger angle. sides[i] runs from corner i to corner i + 1 (sides[2] runs back to corner 0), so it faces corner (i + 2) % 3: ' +
   'sides[0] faces corner 2, sides[1] faces corner 0 and sides[2] faces corner 1'
 
+/** A label that starts with two corner letters ("AB", "AB = 6 cm", "OM = ?"). */
+const CORNER_NAMED = /^\s*([A-Z])\s*([A-Z])\b/
+
+/** The first label that names a side by its corners and is not on that side, in plain words, or null. Side i runs from corner i to corner i + 1. */
+function cornerNamedProblem(vertices: string[] | undefined, sides: string[]): string | null {
+  if (!vertices || vertices.length !== 3) return null
+  for (let i = 0; i < 3; i++) {
+    const m = CORNER_NAMED.exec(sides[i]!)
+    if (!m || m[1] === m[2] || !vertices.includes(m[1]!) || !vertices.includes(m[2]!)) continue
+    const from = vertices[i]!
+    const to = vertices[(i + 1) % 3]!
+    if ((m[1] === from && m[2] === to) || (m[1] === to && m[2] === from)) continue
+    const places = [0, 1, 2].map((j) => `sides[${j}] = ${vertices[j]}${vertices[(j + 1) % 3]}`).join(', ')
+    return `the label '${sides[i]!.trim()}' is on sides[${i}], which runs from ${from} to ${to}; put each named side at its place: ${places}`
+  }
+  return null
+}
+
 /** What is wrong with the side labels, and whether anything could be checked at all. */
 function inspect(s: Sides): { problem: string | null; checked: boolean } {
   const sides = s.sides
@@ -101,6 +119,20 @@ function inspect(s: Sides): { problem: string | null; checked: boolean } {
       for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (lengths[i]! > lengths[j]! && !(angles[faces(i)]! > angles[faces(j)]!)) return { problem: angleProblem, checked }
     }
   }
+  if (k !== undefined && h !== undefined) {
+    // Two lengths and one label that is not a length (an unknown, a letter): when the unknown is not at the hypotenuse place, the length there is the
+    // longest of the two. When the unknown is at the hypotenuse place nothing can be said (7 and 6 could both be legs).
+    const parsed = sides.map(parseLength)
+    const unknown = parsed.flatMap((p, i) => (p === null ? [i] : []))
+    const known = parsed.filter((p) => p !== null)
+    if (unknown.length === 1 && known.length === 2 && known[0]!.unit === known[1]!.unit && unknown[0] !== h) {
+      checked = true
+      const other = parsed[3 - h - unknown[0]!]!
+      if (!(parsed[h]!.value > other.value)) return { problem: longestProblem(k, h), checked }
+    }
+  }
+  const named = cornerNamedProblem(s.vertices, sides)
+  if (named) return { problem: named, checked: true }
   return { problem: null, checked }
 }
 
