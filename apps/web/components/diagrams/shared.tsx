@@ -21,13 +21,21 @@ export const fmt = (n: number) => String(Math.round(n * 1e6) / 1e6).replace('.',
 /** P187: a number in the notation of the space on the screen: a decimal comma, or a decimal point in the US. */
 export const fmtIn = (n: number, notation: Notation = 'za') => numberIn(n, notation)
 
-type SvgProps = { width: number; height: number; label: string; children: ReactNode; maxWidth?: number }
+type SvgProps = {
+  width: number
+  height: number
+  label: string
+  children: ReactNode
+  maxWidth?: number
+  /** Where the drawing starts on the x axis (default 0): a negative number makes room on the left for a label that runs past the edge. `width` is then the whole width from there. */
+  viewBoxX?: number
+}
 
 /** Every diagram is one role="img" SVG with a spoken description; the drawing itself is hidden from screen readers. */
-export function Svg({ width, height, label, children, maxWidth }: SvgProps) {
+export function Svg({ width, height, label, children, maxWidth, viewBoxX }: SvgProps) {
   return (
     <svg
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`${viewBoxX ?? 0} 0 ${width} ${height}`}
       width="100%"
       role="img"
       aria-label={label}

@@ -2,6 +2,7 @@ import type { TriangleSpec } from '@jemma/profiling/schemas'
 import { Rich, fracLabel } from './math-label'
 import { RED_TEXT, INK, SOFT, Svg } from './shared'
 import { layoutTriangle, rightCorner, triangleAngles } from './triangle-math'
+import { nameAnchor, triangleRoom } from './triangle-room'
 
 export type TriangleProps = TriangleSpec
 
@@ -32,8 +33,10 @@ export function Triangle(props: TriangleProps) {
   const angles = triangleAngles(props)
   const right = rightCorner(angles)
   const l = layoutTriangle(angles, BOX, right)
+  // A long label or name widens the drawing on its side just enough to fit; with none, the drawing is exactly 0 0 320 260.
+  const room = triangleRoom(l, props, W)
   return (
-    <Svg width={W} height={H} label={describeTriangle(props)}>
+    <Svg width={room.width} height={H} label={describeTriangle(props)} viewBoxX={room.minX}>
       <polygon
         data-shape=""
         points={l.points.map((p) => `${r1(p.x)},${r1(p.y)}`).join(' ')}
@@ -48,7 +51,7 @@ export function Triangle(props: TriangleProps) {
         return (
           <g key={i}>
             {arc && text(props.angleLabels, i) && <path data-mark="arc" d={arc} fill="none" stroke={RED_TEXT} strokeWidth={1.4} strokeLinecap="round" />}
-            <text data-vertex={i} x={r1(l.names[i]!.x)} y={r1(l.names[i]!.y + 5)} fontSize={16} fontWeight={700} fill={INK} textAnchor="middle">
+            <text data-vertex={i} x={r1(l.names[i]!.x)} y={r1(l.names[i]!.y + 5)} fontSize={16} fontWeight={700} fill={INK} textAnchor={nameAnchor(l, i, props.vertices[i] ?? '')}>
               {props.vertices[i] ?? ''}
             </text>
             {text(props.sides, i) &&
