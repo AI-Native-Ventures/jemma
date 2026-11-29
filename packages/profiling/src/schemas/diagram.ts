@@ -352,6 +352,34 @@ const PointAngleSchema = z.object({ kind: z.literal('point_angle'), x: z.number(
  */
 const CircleAnglesSchema = z.object({ kind: z.literal('circle_angles'), centre: z.number(), ask: z.enum(['centre', 'circle']) })
 
+/**
+ * P205: a circle with named points, lines, tangents and angles, for chords, tangents, cyclic quadrilaterals and angles in a circle (Grades 9 to 12).
+ * The model names the points and says where they are (code draws them); the save gate (`circleFigureProblem`) holds it to the rules.
+ * - `centre`: the name of the centre, drawn as a dot with its name. Left out: no centre is drawn.
+ * - `points`: 1 to 8 named points, each with exactly one of `at` (on the circle, in degrees, 0 at the right, counter-clockwise: 90 is the top), `mid` (the midpoint of
+ *   two names listed before it) or `out` (outside the circle, in the direction `at` from the centre and `far` radii from it, 1.2 to 2.5).
+ * - `lines`: up to 10 straight lines between two names (a chord, a radius, a diameter), with an optional short `label`, `dashed`, and `ticks` (1 to 3 marks for equal lengths).
+ * - `tangents`: up to 2, each the tangent at a point that is on the circle, at right angles to the radius, `ends` naming its two ends (the first is the counter-clockwise one).
+ *   An `out` point that lies on the tangent is where it reaches, and then the tangent has no `ends`.
+ * - `angles`: up to 6, each the angle at the name `at` between the directions to `from` and `to`, with an optional short `label`; `right` draws the small square.
+ * The counts and every other rule are checked by the save gate and not by this schema, so that a slip costs one picture and not the whole lesson.
+ */
+const CircleFigureSchema = z.object({
+  kind: z.literal('circle_figure'),
+  centre: z.string().optional(),
+  points: z.array(
+    z.object({
+      name: z.string(),
+      at: z.number().optional(),
+      mid: z.tuple([z.string(), z.string()]).optional(),
+      out: z.object({ at: z.number(), far: z.number() }).optional(),
+    }),
+  ),
+  lines: z.array(z.object({ from: z.string(), to: z.string(), label: z.string().optional(), dashed: z.boolean().optional(), ticks: z.number().optional() })).optional(),
+  tangents: z.array(z.object({ at: z.string(), ends: z.tuple([z.string(), z.string()]).optional(), label: z.string().optional() })).optional(),
+  angles: z.array(z.object({ at: z.string(), from: z.string(), to: z.string(), label: z.string().optional(), right: z.boolean().optional() })).optional(),
+})
+
 /** P196: the four quadrants named S, A, T and C, and an angle of `degrees` (1 to 359) drawn from the positive x-axis; `label` writes θ in place of the number. */
 const CastSchema = z.object({ kind: z.literal('cast'), degrees: z.number(), label: z.string().optional() })
 
@@ -460,7 +488,7 @@ const QUESTION_PICTURES = [
 ] as const
 
 /** P195: the pictures of a senior question only (Grades 10 to 12). P196: and four more. */
-const SENIOR_QUESTION_PICTURES = [PointAngleSchema, CircleAnglesSchema, CastSchema, ElevationSchema, CutBoxSchema, LineGraphSchema, HistogramSchema, OgiveSchema, StemLeafSchema, ScatterSchema, VennSchema] as const
+const SENIOR_QUESTION_PICTURES = [PointAngleSchema, CircleAnglesSchema, CircleFigureSchema, CastSchema, ElevationSchema, CutBoxSchema, LineGraphSchema, HistogramSchema, OgiveSchema, StemLeafSchema, ScatterSchema, VennSchema] as const
 
 /**
  * P188: the pictures a question of a gated Grade 1 to 6 topic may carry: the seven Jemma draws for every grade and the ones of the question type boards. The demo
@@ -517,6 +545,7 @@ export type ParallelLinesSpec = z.infer<typeof ParallelLinesSchema>
 export type EnlargementSpec = z.infer<typeof EnlargementSchema>
 export type PointAngleSpec = z.infer<typeof PointAngleSchema>
 export type CircleAnglesSpec = z.infer<typeof CircleAnglesSchema>
+export type CircleFigureSpec = z.infer<typeof CircleFigureSchema>
 export type CastSpec = z.infer<typeof CastSchema>
 export type ElevationSpec = z.infer<typeof ElevationSchema>
 export type CutBoxSpec = z.infer<typeof CutBoxSchema>

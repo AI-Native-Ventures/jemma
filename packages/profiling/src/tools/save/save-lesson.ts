@@ -19,6 +19,7 @@ import { graphKeyProblem, graphProblem, tidyGraph } from '../../logic/answers/gr
 import { isListKind, listKeyProblem } from '../../logic/answers/lists'
 import { isSeniorQuestion, quantityProblem, readCents, stripUnit } from '../../logic/answers/quantity'
 import { degreeEquationOf, degreeGraphOf, graphEquationOf, isMeaningKind, workedLineOf, meaningKeyProblem, radianEquationOf, radianGraphOf, readNumber, sameExpression } from '../../logic/meaning'
+import { seniorCircleShapeProblem } from '../../logic/circle-figure'
 import { labelsRefused, leaveOutLabels, type LabelCheck } from '../../logic/no-labels'
 import { pictureKeyProblem, pictureProblem, questionPictureProblem } from '../../logic/picture'
 import { cleanSteps } from '../../logic/steps'
@@ -33,11 +34,25 @@ const MIN_PER_LEVEL = MIN_QUESTIONS_PER_LEVEL
 /**
  * What is wrong with the picture of a question, or null. A senior question (it has `steps`, a senior kind or a senior picture) is checked by `pictureProblem`,
  * as it always was. P166: a Grade 1 to 6 question may carry one of the seven primary pictures, and its picture must also be small enough for a young learner
- * (`questionPictureProblem`).
+ * (`questionPictureProblem`). P205: and a senior question may not draw chords, tangents, named points or angles with a `shape_2d` circle (`seniorCircleShapeProblem`).
  */
 export function questionPictureOf(q: Question): string | null {
   if (!q.diagram) return null
-  return isSeniorQuestion(q) ? pictureProblem(q.diagram) : questionPictureProblem(q.diagram)
+  return isSeniorQuestion(q) ? (pictureProblem(q.diagram) ?? seniorCircleShapeProblem(q.diagram)) : questionPictureProblem(q.diagram)
+}
+
+/**
+ * P205: the pictures of a senior lesson's diagram steps get the same circle rule as its questions (a lesson is senior when one of its questions is). A Grade 1 to 6
+ * lesson is never checked by it. The reason says which step it is.
+ */
+export function seniorLessonPictureProblem(lesson: { diagram?: { steps: { diagram: unknown }[]; contrast?: { diagram: unknown } }; warmup: Question[]; questions: Question[] }): string | null {
+  if (!lesson.diagram || ![...lesson.warmup, ...lesson.questions].some(isSeniorQuestion)) return null
+  for (const [i, step] of lesson.diagram.steps.entries()) {
+    const problem = seniorCircleShapeProblem(step.diagram)
+    if (problem) return `diagram step ${i + 1}: ${problem}`
+  }
+  const contrast = seniorCircleShapeProblem(lesson.diagram.contrast?.diagram)
+  return contrast ? `diagram contrast: ${contrast}` : null
 }
 
 /**
@@ -243,6 +258,8 @@ export const DIAGRAM_WORDS: Record<string, string> = {
   point_angle: 'a point and its angle',
   // P196
   circle_angles: 'angles in a circle',
+  // P205
+  circle_figure: 'a circle with chords, tangents and angles',
   cast: 'the CAST quadrants',
   elevation: 'an angle of elevation',
   cut_box: 'a box cut from a card',
@@ -398,6 +415,9 @@ export const saveLesson = defineTool({
     const learner = await ok(db.from('children').select('first_name').eq('id', session.child_id).single())
     const { lesson, dropped } = screenLesson({ ...written, warmup: tidySteps(written.warmup), questions: tidySteps(written.questions) }, { people: [learner.first_name] })
     if (lesson.format === 'diagram' && !lesson.diagram) throw new Error('a diagram lesson needs a diagram')
+    // P205: a senior lesson's diagram steps may not draw chords, tangents, named points or angles with a plain circle.
+    const circleStep = seniorLessonPictureProblem(lesson)
+    if (circleStep) throw new Error(circleStep)
     if (lesson.format === 'reading' && !lesson.cards?.length) throw new Error('a reading lesson needs cards')
     if (lesson.format === 'audio' && !lesson.audio?.script) throw new Error('an audio lesson needs an audio script')
 

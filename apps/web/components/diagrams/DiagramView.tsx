@@ -43,6 +43,7 @@ import { ParallelLines } from './ParallelLines'
 import { Enlargement } from './Enlargement'
 import { PointAngle } from './PointAngle'
 import { CircleAngles } from './CircleAngles'
+import { CircleFigure } from './CircleFigure'
 import { Cast } from './Cast'
 import { Elevation } from './Elevation'
 import { CutBox } from './CutBox'
@@ -187,6 +188,9 @@ export function DiagramView({ spec, variant, highlight, className, caption, seni
       // P196: angles in a circle, the CAST quadrants, an angle of elevation, a box cut from a card.
       case 'circle_angles':
         return <CircleAngles {...s} variant={variant === 'question' ? 'question' : 'card'} />
+      // P205: a circle with named points, chords, tangents and angles.
+      case 'circle_figure':
+        return <CircleFigure {...s} variant={variant === 'question' ? 'question' : 'card'} />
       case 'cast':
         return <Cast {...s} variant={variant === 'question' ? 'question' : 'card'} />
       case 'elevation':
