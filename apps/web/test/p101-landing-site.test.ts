@@ -333,6 +333,10 @@ describe('the Cloudflare config of the app', () => {
   it('has Workers Logs on, without query strings (P203, P203b: sign-in addresses carry the email)', () => {
     expect(config.observability).toEqual({ enabled: true, redact_query_string: true })
   })
+
+  it('runs next to the database with Smart Placement (P208: about 15 database round trips per page)', () => {
+    expect(config.placement).toEqual({ mode: 'smart' })
+  })
 })
 
 describe('the whole site folder', () => {
