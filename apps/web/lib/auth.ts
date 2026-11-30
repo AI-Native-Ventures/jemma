@@ -5,6 +5,7 @@ import type { AuthError } from '@supabase/supabase-js'
 import type { Tables } from '@jemma/profiling/db'
 import { HOMES, type Role } from '@/components/blocks/nav'
 import { attemptChildSignIn, type ChildSignInResult } from './child-login'
+import { currentProfile, currentUser } from './current-user'
 import { displayNameFor } from './display-name'
 import { createSupabaseAdmin } from './supabase/admin'
 import { createSupabaseServer } from './supabase/server'
@@ -19,13 +20,12 @@ const ROLE_PATH = '/role'
  * and a user in the wrong space goes to their own home.
  */
 export async function requireRole(role: Role): Promise<{ userId: string; profile: Profile }> {
-  const supabase = await createSupabaseServer()
-  const { data } = await supabase.auth.getUser()
-  if (!data.user) redirect('/sign-in')
-  const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', data.user.id).maybeSingle()
+  const user = await currentUser()
+  if (!user) redirect('/sign-in')
+  const profile = await currentProfile(user.id)
   if (!profile) redirect(ROLE_PATH)
   if (profile.role !== role) redirect(HOMES[profile.role])
-  return { userId: data.user.id, profile }
+  return { userId: user.id, profile }
 }
 
 /** Emails a 6-digit code (creates the user on first use). */
