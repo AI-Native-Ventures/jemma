@@ -334,8 +334,8 @@ describe('the Cloudflare config of the app', () => {
     expect(config.observability).toEqual({ enabled: true, redact_query_string: true })
   })
 
-  it('runs next to the database with Smart Placement (P208: about 15 database round trips per page)', () => {
-    expect(config.placement).toEqual({ mode: 'smart' })
+  it('P208b: pinned next to the London database (about 15 database round trips per page)', () => {
+    expect(config.placement).toEqual({ mode: 'targeted', region: 'aws:eu-west-2' })
   })
 })
 
