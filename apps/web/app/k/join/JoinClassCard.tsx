@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { joinCardFor } from '@/lib/class-join'
+import { currentUser } from '@/lib/current-user'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
-import { createSupabaseServer } from '@/lib/supabase/server'
 import { JoinClassForm } from './JoinClassForm'
 import { JOIN_WORDS, type JoinPlace } from './words'
 
@@ -12,8 +12,8 @@ export async function JoinClassCardContent({ where }: { where: JoinPlace }) {
   const words = JOIN_WORDS[where]
   let state: Awaited<ReturnType<typeof joinCardFor>> = { kind: 'hidden' }
   try {
-    const { data } = await (await createSupabaseServer()).auth.getUser()
-    if (data.user) state = await joinCardFor(createSupabaseAdmin(), data.user.id)
+    const user = await currentUser()
+    if (user) state = await joinCardFor(createSupabaseAdmin(), user.id)
   } catch {
     return null
   }

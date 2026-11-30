@@ -11,6 +11,7 @@ import { isSeniorGrade, stripQuestion, type QuestionForChild } from '@/app/k/ses
 import { defaultOwnClass } from '@/lib/own-workspace'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { latestDoneLevelCheck, resultsOf } from './level-read'
+import { currentUser } from '@/lib/current-user'
 import { createSupabaseServer } from '@/lib/supabase/server'
 import { classIdsOfChild, loadShortLabels } from '@/lib/topics'
 import { WORKSPACE_COOKIE, workspaceOf, type Workspace } from '@/lib/workspace'
@@ -117,15 +118,15 @@ async function workspaceChosen(): Promise<Workspace> {
  */
 async function findLearner() {
   const supabase = await createSupabaseServer()
-  const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) notFound()
-  const { data: own } = await supabase.from('children').select(CHILD_COLUMNS).eq('user_id', auth.user.id).is('private_of', null).maybeSingle()
-  if (own) return { supabase, userId: auth.user.id, named: await withSchool(own) }
+  const user = await currentUser()
+  if (!user) notFound()
+  const { data: own } = await supabase.from('children').select(CHILD_COLUMNS).eq('user_id', user.id).is('private_of', null).maybeSingle()
+  if (own) return { supabase, userId: user.id, named: await withSchool(own) }
   const handover = await verifyHandover((await cookies()).get(HANDOVER_COOKIE)?.value)
   if (!handover) notFound()
   const { data: named } = await supabase.from('children').select(CHILD_COLUMNS).eq('id', handover.childId).maybeSingle()
   if (!named) notFound()
-  return { supabase, userId: auth.user.id, named: await withSchool(named) }
+  return { supabase, userId: user.id, named: await withSchool(named) }
 }
 
 /**

@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { QuestionSchema } from '@jemma/profiling/schemas'
 import { reviewOf, type MissedQuestion, type StoredItem } from '@/app/k/session/[sessionId]/logic'
+import { currentUser } from '@/lib/current-user'
 import { demoCookie } from '@/lib/demo'
 import { demoParentKey, handbackTarget, practiceResultsHref, type HandbackTarget } from '@/lib/handback'
 import { HANDOVER_COOKIE, verifyHandover } from '@/lib/handover'
@@ -52,11 +53,11 @@ export type HandbackNext = {
  */
 export async function getHandbackNext(): Promise<HandbackNext> {
   const { supabase, child } = await myChild()
-  const [sessionId, { data: auth }] = await Promise.all([newestDoneSessionId(supabase, child.id), supabase.auth.getUser()])
+  const [sessionId, user] = await Promise.all([newestDoneSessionId(supabase, child.id), currentUser()])
   const handover = await verifyHandover((await cookies()).get(HANDOVER_COOKIE)?.value)
   let parentHere = false
-  if (handover && auth.user) {
-    const { data: me } = await supabase.from('profiles').select('role').eq('user_id', auth.user.id).maybeSingle()
+  if (handover && user) {
+    const { data: me } = await supabase.from('profiles').select('role').eq('user_id', user.id).maybeSingle()
     parentHere = me?.role === 'parent'
   }
   const demoParent = parentHere ? null : await demoParentOf(child)

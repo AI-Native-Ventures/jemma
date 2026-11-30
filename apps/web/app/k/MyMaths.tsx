@@ -110,9 +110,15 @@ function NextCard({ next }: { next: NonNullable<LearnerToday['next']> }) {
  * The first suggestion is the practice card's, so the list under "Suggested for you" does not show it a second time.
  */
 export async function MyMaths({ searchParams }: { searchParams?: Promise<MathsQuery> } = {}) {
-  const shape = await getScreenShape((await searchParams) ?? {})
+  // The four reads that do not need the shape start together with it; only the map waits for it (it reads the class the shape picked).
+  const shapeAsked = getScreenShape((await searchParams) ?? {})
+  const mathsAsked = shapeAsked.then((s) => getMyMaths(s.workspace === 'own' ? s.picked?.classId : undefined))
+  const [shape, [today, past, limit, level], { maths, status }] = await Promise.all([
+    shapeAsked,
+    Promise.all([getLearnerToday(), getPastPractice(), getMyLimit(), getMyLevelCard()]),
+    mathsAsked,
+  ])
   const own = shape.workspace === 'own' ? shape : null
-  const [today, { maths, status }, past, limit, level] = await Promise.all([getLearnerToday(), getMyMaths(own?.picked?.classId), getPastPractice(), getMyLimit(), getMyLevelCard()])
   const { firstName, tonight, next } = today
   // P155: tonight's lesson is never a gate, so `lock` is only there while a practice is being written (Practise is held back, nothing else).
   const lock = lockOf(status)

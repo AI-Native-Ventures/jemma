@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { Sidebar, TabBar } from '@/components/blocks'
 import { requireRole } from '@/lib/auth'
+import { currentProfile, currentUser } from '@/lib/current-user'
 import { isOwnRecord } from '@jemma/profiling/own-names'
 import { myChild } from '@/lib/data/p27'
 import { initialsOf } from '@/lib/initials'
@@ -13,7 +14,6 @@ import { activeTab } from '@/lib/space'
 import { UsWords } from '@/components/UsWords'
 import { usForLearner, usForParent } from '@/lib/us-words-on'
 import { NotationProvider } from '@/lib/notation'
-import { createSupabaseServer } from '@/lib/supabase/server'
 
 /** Screens drawn without the tab bar: the session flow, the hand-back screen and the level check (P163). */
 const NO_BAR = ['/k/session', '/k/done', '/k/level']
@@ -28,20 +28,20 @@ const under = (list: string[], pathname: string) => list.some((p) => pathname ==
  */
 export default async function LearnerLayout({ children }: { children: ReactNode }) {
   const pathname = (await headers()).get('x-pathname') ?? '/k'
-  const supabase = await createSupabaseServer()
-  const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) {
+  const user = await currentUser()
+  if (!user) {
     // The learner sign-in screen is the one page of the space a signed-out child can open.
     if (isPublicPath(pathname)) return <>{children}</>
     redirect('/sign-in')
   }
-  const { data: me } = await supabase.from('profiles').select('role').eq('user_id', auth.user.id).maybeSingle()
+  // The profile and the login are asked once for the request: `requireRole` below and the loaders under the page get the same answers.
+  const me = await currentProfile(user.id)
 
   if (me?.role === 'parent') {
     const handover = await handoverAllows((await cookies()).get(HANDOVER_COOKIE)?.value, pathname)
     if (!handover) redirect('/p')
     // P164: the family's country decides the words (US English for a family in the US).
-    const usHanded = await usForParent(auth.user.id, (await headers()).get('cf-ipcountry'))
+    const usHanded = await usForParent(user.id, (await headers()).get('cf-ipcountry'))
     if (isOwnHandover(handover) && !under(NO_SIDEBAR, pathname)) {
       return (
         <div className="flex min-h-dvh flex-col bg-ground">
@@ -68,11 +68,10 @@ export default async function LearnerLayout({ children }: { children: ReactNode 
   const { profile } = await requireRole('learner')
   // The child of the workspace on screen: the school child, or the private twin when the learner chose "My own" (a learner with a private
   // workspace has two children with the one login).
-  const { child } = await myChild()
+  // The tab is a read of the request's headers: it goes with the child, not after them.
+  const [{ child }, active] = await Promise.all([myChild(), activeTab('learner', '/k')])
   // P164: a learner whose space is in the US reads US English. P187: and numbers and points are written the US way (2.5 and (2, 3)).
   const us = await usForLearner(child)
-
-  const active = await activeTab('learner', '/k')
   const name = `${child.first_name}'s Jemma`
   const subtitle = `Grade ${child.grade} · ${isOwnRecord(child) ? 'My own' : (child.schools?.name ?? '')}`
   const noSidebar = under(NO_SIDEBAR, pathname)
